@@ -1,20 +1,19 @@
 {
-  "latest_issue_card": {
-    "title": "Maydan vol. 5, 2025",
-    "image": "/img/copertina5_compressed_page-0001-1.jpg",
-    "image_alt": "Vol 5 Cover",
-    "description": "Issue dedicated to new perspectives on Arab, Semitic, and Islamic studies.",
-    "link": "/en/pubblicazioni/vol-5",
-    "link_label": "Go to Issue"
-  },
-  "comunicato_card": {
-    "title": "Editorial Board Statement",
-    "image": "/img/melone_comunicato.jpg",
-    "image_alt": "Maydan Statement",
-    "description": "Statement on the decolonization of knowledge and colonial violence.",
-    "link": "/it/comunicato",
-    "link_label": "Read the statement"
-  },
+  "riquadri": [
+    {
+      "tipo": "volume",
+      "voce": ""
+    },
+    {
+      "tipo": "personalizzato",
+      "title": "Editorial Board Statement",
+      "image": "/img/melone_comunicato.jpg",
+      "image_alt": "Maydan Statement",
+      "description": "Statement on the decolonization of knowledge and colonial violence.",
+      "link": "/it/comunicato",
+      "link_label": "Read the statement"
+    }
+  ],
   "activities_card": {
     "title": "Activities",
     "items": [

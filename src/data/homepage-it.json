@@ -1,20 +1,19 @@
 {
-  "latest_issue_card": {
-    "title": "Maydan vol. 5, 2025",
-    "image": "/img/copertina5_compressed_page-0001-1.jpg",
-    "image_alt": "Copertina Vol 5",
-    "description": "Numero dedicato alle nuove prospettive sugli studi dei mondi arabi, semitici e islamici.",
-    "link": "/it/pubblicazioni/vol-5",
-    "link_label": "Vai al numero"
-  },
-  "comunicato_card": {
-    "title": "Comunicato del Comitato editoriale",
-    "image": "/img/melone_comunicato.jpg",
-    "image_alt": "Comunicato Maydan",
-    "description": "Comunicato sulla decolonizzazione dei saperi e la violenza coloniale.",
-    "link": "/it/comunicato",
-    "link_label": "Leggi il comunicato"
-  },
+  "riquadri": [
+    {
+      "tipo": "volume",
+      "voce": ""
+    },
+    {
+      "tipo": "personalizzato",
+      "title": "Comunicato del Comitato editoriale",
+      "image": "/img/melone_comunicato.jpg",
+      "image_alt": "Comunicato Maydan",
+      "description": "Comunicato sulla decolonizzazione dei saperi e la violenza coloniale.",
+      "link": "/it/comunicato",
+      "link_label": "Leggi il comunicato"
+    }
+  ],
   "activities_card": {
     "title": "Attività",
     "items": [

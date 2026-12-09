@@ -5,6 +5,10 @@ year: "2025"
 cover: "/img/copertina5_compressed_page-0001-1.jpg"
 description: "Fifth issue of Maydan: journal on Arab, Semitic, and Islamic worlds."
 pdf_full_link: "/pdf/vol-5/Maydan-Vol-5.pdf"
+homepage:
+  titolo: "Maydan vol. 5, 2025"
+  alt: "Vol 5 Cover"
+  descrizione: "Issue dedicated to new perspectives on Arab, Semitic, and Islamic studies."
 editoriale:
   - autore: "Gaia Sorge (University of Modena and Reggio Emilia)"
     pdf: "/pdf/vol-5/Editoriale.pdf"

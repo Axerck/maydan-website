@@ -65,8 +65,7 @@ export interface HomepageCollaborations {
 }
 
 export interface HomepageData {
-  latest_issue_card: HomepageCard;
-  comunicato_card: HomepageCard;
+  riquadri: import("../lib/home").Riquadro[];
   activities_card: HomepageActivitiesCard;
   collaborations: HomepageCollaborations;
 }
