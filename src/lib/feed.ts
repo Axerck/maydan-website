@@ -1,5 +1,6 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
+import { tempoVolume } from "./volumi";
 import callIt from "../data/call-e-linee-guida-it.json";
 import callEn from "../data/call-e-linee-guida-en.json";
 
@@ -12,8 +13,9 @@ type Lang = "it" | "en";
 interface Fm {
 	title?: string;
 	description?: string;
-	date?: string;
+	date?: string | Date;
 	year?: string;
+	numero?: number;
 	cover?: string;
 }
 type Md = { frontmatter: Fm; url?: string };
@@ -47,9 +49,9 @@ const TESTI = {
 
 const MIME: Record<string, string> = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif" };
 
-function toDate(v?: string): Date | undefined {
+function toDate(v?: string | Date | number): Date | undefined {
 	if (!v) return undefined;
-	const d = new Date(v);
+	const d = v instanceof Date ? v : new Date(v);
 	return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
@@ -66,14 +68,14 @@ export function buildFeed(lang: Lang, context: APIContext) {
 	const site = context.site ?? new URL("https://maydan.it");
 	const t = TESTI[lang];
 
-	const fromMd = (files: Record<string, Md>, category: string, fallbackDate: (fm: Fm) => string | undefined) =>
+	const fromMd = (files: Record<string, Md>, category: string, fallbackDate: (fm: Fm) => string | number | undefined) =>
 		Object.entries(files).map(([path, mod]) => {
 			const fm = mod.frontmatter;
 			return {
 				title: fm.title ?? "",
 				link: pageUrl(path),
 				description: fm.description ?? "",
-				pubDate: toDate(fm.date ?? fallbackDate(fm)),
+				pubDate: toDate(fm.date) ?? toDate(fallbackDate(fm)),
 				categories: [category],
 				enclosure: enclosure(fm.cover, site),
 			};
@@ -82,7 +84,7 @@ export function buildFeed(lang: Lang, context: APIContext) {
 	const call = calls[lang].active_call;
 	const items = [
 		// Volumi senza data di uscita: il primo gennaio dell'anno, solo per ordinarli
-		...fromMd(volumi[lang], t.volume, (fm) => (fm.year ? `${fm.year}-01-01` : undefined)),
+		...fromMd(volumi[lang], t.volume, (fm) => tempoVolume(fm) || undefined),
 		...fromMd(attivita[lang], t.attivita, () => undefined),
 		// La call ha una sua voce solo se non rimanda a un'attività: altrimenti c'è già quella (niente doppioni nella newsletter)
 		...(call.more_link ? [] : [{

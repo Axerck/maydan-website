@@ -28,10 +28,10 @@ const data = callData as CallELineeGuidaData;
 				</header>
 				<p class="scadenze">
 					{
-						data.active_call.deadlines.map((d, i) => (
+						(data.active_call.deadlines || []).map((d, i, tutte) => (
 							<Fragment>
 								✦ <Fragment set:html={inlineMd(d).replace(/<\/?strong>/g, "")} />
-								{i < data.active_call.deadlines.length - 1 && <br />}
+								{i < tutte.length - 1 && <br />}
 							</Fragment>
 						))
 					}
@@ -53,7 +53,7 @@ const data = callData as CallELineeGuidaData;
 
 		<ul class="documents-list">
 			{
-				data.linee_guida.documents.map((doc) => (
+				(data.linee_guida.documents || []).map((doc) => (
 					<li>
 						<a href={doc.pdf} target="_blank">
 							{doc.label}
@@ -100,7 +100,7 @@ const data = callData as CallELineeGuidaData;
 
 		<div class="call-list">
 			{
-				data.past_calls.items.map((item) => (
+				(data.past_calls.items || []).map((item) => (
 					<article class="call-item">
 						<div class="call-image">
 							<img src={item.image} alt={item.image_alt} />

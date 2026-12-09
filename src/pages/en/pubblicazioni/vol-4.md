@@ -1,6 +1,7 @@
 ---
 layout: ../../../layouts/VolumeLayout.astro
 title: "Maydan Issue 4"
+numero: 4
 year: "2025"
 cover: "/img/copertina4_compressed_page-0001-1.jpg"
 description: "Fourth issue of Maydan: journal on Arab, Semitic, and Islamic worlds."

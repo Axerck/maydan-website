@@ -35,9 +35,14 @@ const labels = isEn
 
 type Entry = { titolo?: string; autore?: string; pdf: string };
 
+// Titoli scritti nel CMS: *corsivo* tra asterischi, il resto messo al sicuro (un «<» nel titolo non diventa codice).
+// <i> e non <em>: nell'indice gli <em> (gli autori) vanno a capo da soli
 function inlineMd(text: string): string {
-  // <i> e non <em>: nell'indice gli <em> (gli autori) vanno a capo da soli
-  return text.replace(/\*([^*]+)\*/g, "<i>$1</i>");
+  return text
+    .replace(/&(?![a-z]+;|#\d+;)/gi, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\*([^*]+)\*/g, "<i>$1</i>");
 }
 
 const prefazione: Entry[] = frontmatter.prefazione || [];

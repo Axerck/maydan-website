@@ -2,13 +2,17 @@
 // e titolo, immagine, testo e link arrivano da soli dalla pagina scelta.
 // Tipi: «volume» (vuoto = l'ultimo volume pubblicato), «attivita», «personalizzato» (tutto scritto a mano).
 
+import { piuRecentePrima } from "./volumi";
+import team from "../data/team.json";
+
 type Lang = "it" | "en";
 
 interface Fm {
 	title?: string;
 	description?: string;
-	date?: string;
+	date?: string | Date;
 	year?: string;
+	numero?: number;
 	cover?: string;
 	// Versione su misura per il riquadro della homepage (facoltativa, solo volumi)
 	homepage?: { titolo?: string; immagine?: string; alt?: string; descrizione?: string };
@@ -51,22 +55,29 @@ const TESTI = {
 	en: { volume: "Go to Issue", attivita: "Read more", altro: "Read more", copertina: (t: string) => `${t} cover` },
 };
 
+const pagine = {
+	it: import.meta.glob("../pages/it/pagine/*.md"),
+	en: import.meta.glob("../pages/en/pagine/*.md"),
+};
+// Tutte le pagine inglesi (solo i nomi dei file): servono a sapere se di una pagina italiana esiste la traduzione
+const pagineEn = Object.keys(import.meta.glob("../pages/en/**/*.{astro,md}"));
+
 const slugOf = (path: string) => path.split("/").pop()!.replace(/\.md$/, "");
 
-function trova(files: Record<string, Md>, slug?: string) {
-	const voci = Object.entries(files).map(([path, md]) => ({ slug: slugOf(path), fm: md.frontmatter }));
-	if (slug) return voci.find((v) => v.slug === slug);
-	// Nessuna scelta: il più recente (data di uscita, poi anno, poi nome del file)
-	const chiave = (v: (typeof voci)[number]) => `${v.fm.date || v.fm.year || ""} ${v.slug}`;
-	return voci.sort((a, b) => chiave(b).localeCompare(chiave(a), undefined, { numeric: true }))[0];
+function elenco(files: Record<string, Md>) {
+	return Object.entries(files).map(([path, md]) => ({ slug: slugOf(path), fm: md.frontmatter }));
 }
+const trova = (files: Record<string, Md>, slug?: string) => (slug ? elenco(files).find((v) => v.slug === slug) : undefined);
+// L'ultimo volume: stessa regola dell'elenco «Numeri» e del feed (src/lib/volumi.ts)
+const ultimoVolume = (lang: Lang) => elenco(volumi[lang]).sort(piuRecentePrima)[0];
 
 export function riquadriHome(riquadri: Riquadro[] | undefined, lang: Lang): Card[] {
 	const t = TESTI[lang];
 	const cards: Card[] = [];
 	for (const r of riquadri || []) {
 		if (r.tipo === "volume") {
-			const v = trova(volumi[lang], r.voce);
+			// Nessuna scelta, o volume scelto che non esiste più: l'ultimo volume
+			const v = trova(volumi[lang], r.voce) || ultimoVolume(lang);
 			if (!v) continue;
 			const title = v.fm.homepage?.titolo || v.fm.title || "";
 			cards.push({
@@ -79,15 +90,16 @@ export function riquadriHome(riquadri: Riquadro[] | undefined, lang: Lang): Card
 				link_label: r.etichetta || t.volume,
 			});
 		} else if (r.tipo === "attivita") {
-			const a = r.voce ? trova(attivita[lang], r.voce) : undefined;
-			if (!a) continue;
+			// Attività non tradotta: sulla home inglese compare quella italiana (e il link porta alla pagina italiana)
+			const a = trova(attivita[lang], r.voce) || trova(attivita.it, r.voce);
+			if (!a || !r.voce) continue;
 			cards.push({
 				tipo: r.tipo,
 				title: a.fm.title || "",
 				image: a.fm.cover,
 				image_alt: a.fm.title || "",
 				description: a.fm.description,
-				link: `/${lang}/attivita/${a.slug}`,
+				link: linkVoce(a.slug, "attivita", lang),
 				link_label: r.etichetta || t.attivita,
 			});
 		} else {
@@ -97,7 +109,7 @@ export function riquadriHome(riquadri: Riquadro[] | undefined, lang: Lang): Card
 				image: r.image,
 				image_alt: r.image_alt || r.title || "",
 				description: r.description,
-				link: r.link,
+				link: linkLocale(r.link, lang),
 				link_label: r.link_label || t.altro,
 			});
 		}
@@ -106,8 +118,27 @@ export function riquadriHome(riquadri: Riquadro[] | undefined, lang: Lang): Card
 }
 
 // I link scelti nel CMS sono salvati come nome della pagina (uguale nelle due lingue):
-// l'indirizzo completo si costruisce qui. Un indirizzo già completo (/… o https://…) resta com'è.
+// l'indirizzo completo si costruisce qui. Un indirizzo già completo (/… o https://…) segue la regola di linkLocale.
+// Se la pagina non è tradotta, chi legge in inglese viene mandato a quella italiana invece che a un errore 404.
+const SEZIONI = { attivita, pubblicazioni: volumi, pagine } as Record<string, Record<Lang, Record<string, unknown>>>;
+
 export function linkVoce(voce: string | undefined, sezione: "attivita" | "pagine" | "pubblicazioni", lang: Lang): string {
 	if (!voce) return "";
-	return voce.startsWith("/") || /^https?:/.test(voce) ? voce : `/${lang}/${sezione}/${voce}`;
+	if (voce.startsWith("/") || /^https?:/.test(voce)) return linkLocale(voce, lang) || "";
+	const esiste = (l: Lang) => Object.keys(SEZIONI[sezione][l]).some((p) => slugOf(p) === voce);
+	return `/${lang === "en" && !esiste("en") ? "it" : lang}/${sezione}/${voce}`;
+}
+
+// Un link interno scritto una volta sola in italiano (/it/…): sulle pagine inglesi diventa /en/… se quella pagina esiste.
+export function linkLocale(link: string | undefined, lang: Lang): string | undefined {
+	if (!link || lang !== "en" || !link.startsWith("/it/")) return link;
+	const resto = link.slice(4).replace(/[?#].*$/, "").replace(/\/+$/, "");
+	const base = `../pages/en/${resto}`;
+	const cartella = base.slice(0, base.lastIndexOf("/"));
+	const tradotta =
+		resto === "" ||
+		pagineEn.some((p) => p === `${base}.md` || p === `${base}.astro` || p === `${base}/index.astro`) ||
+		// profili del comitato editoriale: una pagina per persona, generata da [slug].astro
+		(pagineEn.includes(`${cartella}/[slug].astro`) && team.members.some((m) => m.slug === resto.split("/").pop()));
+	return tradotta ? `/en/${link.slice(4)}` : link;
 }

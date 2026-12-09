@@ -1,6 +1,7 @@
 ---
 layout: ../../../layouts/VolumeLayout.astro
 title: "Maydan Volume 1"
+numero: 1
 year: "2021"
 cover: "/img/copertina-maydan-1-1.jpg"
 description: "Primo numero di Maydan: rivista sui mondi arabi, semitici e islamici."

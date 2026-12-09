@@ -1,6 +1,7 @@
 ---
 layout: ../../../layouts/VolumeLayout.astro
 title: "Maydan Issue 2"
+numero: 2
 year: "2023"
 cover: "/img/02_vol2_copertina.jpg"
 description: "Second issue of Maydan: journal on Arab, Semitic, and Islamic worlds."

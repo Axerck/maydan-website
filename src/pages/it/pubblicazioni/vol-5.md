@@ -1,6 +1,7 @@
 ---
 layout: ../../../layouts/VolumeLayout.astro
 title: "Maydan Volume 5"
+numero: 5
 year: "2025"
 cover: "/img/copertina5_compressed_page-0001-1.jpg"
 description: "Quinto numero di Maydan: rivista sui mondi arabi, semitici e islamici."

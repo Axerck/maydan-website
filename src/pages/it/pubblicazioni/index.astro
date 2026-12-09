@@ -1,12 +1,13 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
+import { piuRecentePrima } from '../../../lib/volumi';
 
 // Fetch volumi markdown
 const volumes = await Astro.glob('./*.md');
 
-// Sort per numero di volume decrescente (estratto dal titolo "Maydan Volume X")
-const volNum = (v) => parseInt((v.frontmatter.title.match(/(\d+)/) || [])[1] || '0');
-volumes.sort((a, b) => volNum(b) - volNum(a));
+// Dal più recente: stessa regola della homepage e del feed (src/lib/volumi.ts)
+const voce = (v) => ({ fm: v.frontmatter, slug: v.file.split('/').pop().replace(/\.md$/, '') });
+volumes.sort((a, b) => piuRecentePrima(voce(a), voce(b)));
 ---
 
 <Layout title="Numeri - Rivista Maydan" description="Esplora tutti i volumi pubblicati della rivista Maydan. Leggi gli articoli e le ricerche sui mondi arabi, semitici e islamici.">

@@ -3,10 +3,21 @@ import Layout from "../../../layouts/Layout.astro";
 
 export async function getStaticPaths() {
   const teamMembers = (await import("../../../data/team.json")).default.members;
-  return teamMembers.map((member) => ({
-    params: { slug: member.slug },
-    props: { member },
-  }));
+  // Due persone con lo stesso indirizzo: vale la prima (la seconda non la sovrascrive)
+  const visti = new Set();
+  return teamMembers
+    .filter((member) => {
+      if (!member.slug || visti.has(member.slug)) {
+        console.warn(`[team] indirizzo della pagina mancante o doppio: «${member.slug}» (${member.name})`);
+        return false;
+      }
+      visti.add(member.slug);
+      return true;
+    })
+    .map((member) => ({
+      params: { slug: member.slug },
+      props: { member },
+    }));
 }
 
 const { member } = Astro.props;

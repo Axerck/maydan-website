@@ -23,8 +23,8 @@ const call = (callData as CallELineeGuidaData).active_call;
         <div class="hero-text">
           <h2>{call.title}</h2>
           <p>
-            {call.deadlines.map((d, i) => (
-              <Fragment><Fragment set:html={inlineMd(d)} />{i < call.deadlines.length - 1 && <br />}</Fragment>
+            {(call.deadlines || []).map((d, i, tutte) => (
+              <Fragment><Fragment set:html={inlineMd(d)} />{i < tutte.length - 1 && <br />}</Fragment>
             ))}
           </p>
           <a
@@ -69,7 +69,7 @@ const call = (callData as CallELineeGuidaData).active_call;
     <section class="home-card" id="attivita">
       <h2>{data.activities_card.title}</h2>
       <ul class="activity-list">
-        {data.activities_card.items.map((item) => (
+        {(data.activities_card.items || []).map((item) => (
           <li>
             {item.link ? (
               <a href={linkVoce(item.link, "attivita", "en")}>{item.label}</a>
@@ -124,7 +124,7 @@ const call = (callData as CallELineeGuidaData).active_call;
   <section class="collaborazioni">
     <h2>{data.collaborations.title}</h2>
     <div class="collab-logos">
-      {data.collaborations.logos.map((logo) => (
+      {(data.collaborations.logos || []).map((logo) => (
         <a
           href={logo.url}
           target="_blank"

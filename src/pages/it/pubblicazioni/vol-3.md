@@ -1,6 +1,7 @@
 ---
 layout: ../../../layouts/VolumeLayout.astro
 title: "Maydan Volume 3"
+numero: 3
 year: "2024"
 cover: "/img/CopertinaRivista_vol3.jpg"
 description: "Terzo numero di Maydan: rivista sui mondi arabi, semitici e islamici."

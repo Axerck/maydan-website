@@ -25,6 +25,10 @@ backend:
 
 # Bozze: «Salva» tiene il lavoro come bozza (su GitHub, non ancora sul sito) e si può
 # riprendere quando si vuole; «Salva e pubblica» lo mette online. Nessuna revisione.
+# I campi facoltativi lasciati vuoti non vengono scritti nei file (niente date o link vuoti).
+output:
+  omit_empty_optional_fields: true
+
 publish_mode:
   type: editorial_workflow
   stages: [draft]
@@ -70,19 +74,21 @@ collections:
   - name: "volumi"
     label: "Volumi"
     label_singular: "Volume"
-    i18n: true
+    i18n: { initial_locales: "all" }
     icon: "menu_book"
-    description: "I numeri della rivista. Se in Homepage → Riquadri il volume è lasciato vuoto, quando pubblichi un volume nuovo la homepage si aggiorna da sola. Italiano e inglese stanno nella stessa voce: scegli la lingua in alto a destra. Date, immagini e file si inseriscono una volta sola."
+    description: "I numeri della rivista. Se in Homepage → Riquadri il volume è lasciato vuoto, quando pubblichi un volume nuovo la homepage si aggiorna da sola. Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
     summary: "{{title}} ({{year}})"
     sortable_fields: { fields: ["year", "title"], default: { field: "year", direction: "descending" } }
     folder: "src/pages/{{locale}}/pubblicazioni"
     extension: "md"
     format: "frontmatter"
     create: true
+    slug: "vol-{{fields.numero}}"
     fields:
       - {label: "Layout", name: "layout", widget: "hidden", i18n: "duplicate", default: "../../../layouts/VolumeLayout.astro"}
       - {label: "Titolo", name: "title", widget: "string", i18n: true}
-      - {label: "Anno", name: "year", widget: "string", i18n: "duplicate"}
+      - {label: "Numero del volume", name: "numero", widget: "number", value_type: "int", min: 1, i18n: "duplicate", hint: "Solo il numero, es. 6. Decide l’indirizzo della pagina (/it/pubblicazioni/vol-6) e qual è l’ultimo volume in homepage, nell’elenco «Numeri» e nel feed."}
+      - {label: "Anno", name: "year", widget: "string", i18n: "duplicate", pattern: ["^\\d{4}$", "Anno a 4 cifre (es. 2026)"]}
       - {label: "Data di uscita", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Facoltativa. Serve al feed RSS (e quindi alla newsletter) per mettere il volume nell'ordine giusto."}
       - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate"}
       - {label: "Descrizione", name: "description", widget: "text", i18n: true, hint: "Una o due frasi. Compaiono sotto il titolo del volume, su Google, nel feed RSS e nel riquadro della homepage."}
@@ -100,6 +106,7 @@ collections:
           - {label: "Descrizione dell’immagine", name: "alt", widget: "string", i18n: true, required: false}
           - {label: "Testo nel riquadro", name: "descrizione", widget: "text", i18n: true, required: false}
       - label: "Prefazione"
+        label_singular: "prefazione"
         name: "prefazione"
         widget: "list"
         i18n: "duplicate"
@@ -109,6 +116,7 @@ collections:
           - {label: "Autore", name: "autore", widget: "string", i18n: true}
           - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
       - label: "Editoriale"
+        label_singular: "editoriale"
         name: "editoriale"
         widget: "list"
         i18n: "duplicate"
@@ -119,6 +127,7 @@ collections:
           - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
       - {label: "Titolo della sezione articoli", name: "titolo_articoli", widget: "string", i18n: true, required: false, hint: "Facoltativo. Se vuoto, la sezione si chiama «Articoli». Nel Vol. 1 è «Ricerche originali»."}
       - label: "Articoli"
+        label_singular: "articolo"
         name: "articoli"
         widget: "list"
         i18n: "duplicate"
@@ -128,6 +137,7 @@ collections:
           - {label: "Autore", name: "autore", widget: "string", i18n: true}
           - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
       - label: "Working Papers"
+        label_singular: "working paper"
         name: "working_paper"
         widget: "list"
         i18n: "duplicate"
@@ -137,6 +147,7 @@ collections:
           - {label: "Autore", name: "autore", widget: "string", i18n: true}
           - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
       - label: "Varia"
+        label_singular: "contributo"
         name: "varia"
         widget: "list"
         i18n: "duplicate"
@@ -146,6 +157,7 @@ collections:
           - {label: "Autore", name: "autore", widget: "string", i18n: true}
           - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
       - label: "Recensioni"
+        label_singular: "recensione"
         name: "recensioni"
         widget: "list"
         i18n: "duplicate"
@@ -158,9 +170,9 @@ collections:
   - name: "attivita"
     label: "Attività"
     label_singular: "Attività"
-    i18n: true
+    i18n: { initial_locales: "all" }
     icon: "event"
-    description: "Eventi, seminari, call e iniziative. Italiano e inglese stanno nella stessa voce: scegli la lingua in alto a destra. Date, immagini e file si inseriscono una volta sola."
+    description: "Eventi, seminari, call e iniziative. Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
     sortable_fields: { fields: ["date", "title"], default: { field: "date", direction: "descending" } }
     folder: "src/pages/{{locale}}/attivita"
     extension: "md"
@@ -172,7 +184,7 @@ collections:
       - {label: "Data", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false}
       - {label: "Descrizione", name: "description", widget: "text", i18n: true, hint: "Una o due frasi di riassunto: le usano Google, il feed RSS (e la newsletter) e i riquadri della homepage."}
       - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/attivita", public_folder: "/img/attivita", hint: "L’immagine dell’attività: nell’elenco delle attività, in cima alla pagina e nelle anteprime quando il link viene condiviso."}
-      - {label: "Nascondi copertina nella pagina", name: "hide_cover", widget: "boolean", i18n: true, required: false, default: false, hint: "Accendilo se la copertina non deve comparire in cima alla pagina (resta nell’elenco delle attività e nelle anteprime)."}
+      - {label: "Nascondi copertina nella pagina", name: "hide_cover", widget: "boolean", i18n: true, required: false, default: false, hint: "Accendilo se la copertina non deve comparire in cima alla pagina (resta nell’elenco delle attività e nelle anteprime). Vale per la lingua che stai modificando: accendilo anche in inglese, se serve."}
       - label: "PDF allegati"
         name: "pdf_attachments"
         widget: "list"
@@ -210,7 +222,7 @@ collections:
     label: "Homepage"
     i18n: true
     icon: "home"
-    description: "La regia della homepage: quali contenuti mostrare nei riquadri, l’elenco delle attività, i loghi delle collaborazioni. La call in cima arriva da «Call e linee guida». Italiano e inglese stanno nella stessa voce: scegli la lingua in alto a destra. Date, immagini e file si inseriscono una volta sola."
+    description: "La regia della homepage: quali contenuti mostrare nei riquadri, l’elenco delle attività, i loghi delle collaborazioni. La call in cima arriva da «Call e linee guida». Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
     files:
       - label: "Contenuto della homepage"
         name: "homepage"
@@ -230,7 +242,7 @@ collections:
                 widget: "object"
                 summary: "Volume: {{fields.voce}}"
                 fields:
-                  - {label: "Quale volume?", name: "voce", widget: "relation", i18n: "duplicate", collection: "volumi", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "year"], required: false, hint: "Lascia vuoto per mostrare sempre l’ultimo volume pubblicato: quando esce un volume nuovo la homepage si aggiorna da sola. Per un titolo o un testo su misura apri il volume e compila «Versione per la homepage»."}
+                  - {label: "Quale volume? (vuoto = sempre l’ultimo)", name: "voce", widget: "relation", i18n: "duplicate", collection: "volumi", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "year"], required: false, hint: "Lascia vuoto per mostrare sempre l’ultimo volume pubblicato: quando esce un volume nuovo la homepage si aggiorna da sola. Per un titolo o un testo su misura apri il volume e compila «Versione per la homepage»."}
                   - {label: "Scritta del link", name: "etichetta", widget: "string", i18n: true, required: false, hint: "Facoltativa. Se vuota: «Vai al numero»."}
               - name: "attivita"
                 label: "Attività"
@@ -248,7 +260,7 @@ collections:
                   - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", required: false}
                   - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true, required: false, hint: "Per chi non vede l’immagine e per Google."}
                   - {label: "Testo", name: "description", widget: "text", i18n: true, required: false}
-                  - {label: "Indirizzo del link", name: "link", widget: "string", i18n: "duplicate", required: false, hint: "Es. /it/comunicato oppure un indirizzo completo https://…"}
+                  - {label: "Indirizzo del link", name: "link", widget: "string", i18n: "duplicate", required: false, hint: "Scrivi l’indirizzo italiano, es. /it/comunicato (oppure un indirizzo completo https://…). Chi legge il sito in inglese viene portato da solo alla pagina inglese, se esiste."}
                   - {label: "Scritta del link", name: "link_label", widget: "string", i18n: true, required: false}
           - label: "Riquadro attività"
             name: "activities_card"
@@ -260,6 +272,7 @@ collections:
                 name: "items"
                 widget: "list"
                 i18n: "duplicate"
+                required: false
                 fields:
                   - {label: "Testo", name: "label", widget: "string", i18n: true}
                   - {label: "Link all'attività", name: "link", widget: "relation", i18n: "duplicate", collection: "attivita", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "date"], required: false, hint: "Scegli un'attività dalla sezione «Attività». Lascia vuoto se vuoi solo testo non cliccabile."}
@@ -292,6 +305,7 @@ collections:
                 name: "logos"
                 widget: "list"
                 i18n: "duplicate"
+                required: false
                 fields:
                   - {label: "Nome", name: "name", widget: "string", i18n: true}
                   - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate"}
@@ -301,7 +315,7 @@ collections:
     label: "Call e linee guida"
     i18n: true
     icon: "campaign"
-    description: "La call in corso (che compare anche in cima alla homepage), le linee guida per gli autori e le call passate. Italiano e inglese stanno nella stessa voce: scegli la lingua in alto a destra. Date, immagini e file si inseriscono una volta sola."
+    description: "La call in corso (che compare anche in cima alla homepage), le linee guida per gli autori e le call passate. Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
     files:
       - label: "Contenuto della pagina call e linee guida"
         name: "call-e-linee-guida"
@@ -326,6 +340,7 @@ collections:
                 name: "deadlines"
                 widget: "list"
                 i18n: true
+                required: false
                 hint: "Una riga per voce. Per il grassetto usa **testo**, es. '**Scadenza per abstract:** 17/12/2025'. Le stesse righe compaiono nel riquadro in cima alla homepage."
                 field: { label: "Scadenza", name: "deadline", widget: "string", i18n: true }
           - label: "Linee guida per gli autori"
@@ -338,6 +353,7 @@ collections:
                 name: "documents"
                 widget: "list"
                 i18n: "duplicate"
+                required: false
                 fields:
                   - {label: "Testo", name: "label", widget: "string", i18n: true}
                   - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/calls", public_folder: "/pdf/calls"}
@@ -352,6 +368,7 @@ collections:
                 name: "items"
                 widget: "list"
                 i18n: "duplicate"
+                required: false
                 summary: "{{title}}"
                 fields:
                   - {label: "Titolo", name: "title", widget: "string", i18n: true}
@@ -444,9 +461,9 @@ collections:
   - name: "pagine"
     label: "Pagine in più"
     label_singular: "Pagina"
-    i18n: true
+    i18n: { initial_locales: "all" }
     icon: "note_add"
-    description: "Pagine in più, fuori dal menu. Ogni pagina creata qui ha l’indirizzo /it/pagine/ (e /en/pagine/)nome-della-pagina; per farla trovare, collegala da Homepage → Riquadro attività → sezione «Altro». Italiano e inglese stanno nella stessa voce: scegli la lingua in alto a destra. Date, immagini e file si inseriscono una volta sola."
+    description: "Pagine in più, fuori dal menu. Ogni pagina creata qui ha l’indirizzo /it/pagine/ (e /en/pagine/)nome-della-pagina; per farla trovare, collegala da Homepage → Riquadro attività → sezione «Altro». Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
     sortable_fields: { fields: ["title"], default: { field: "title", direction: "ascending" } }
     folder: "src/pages/{{locale}}/pagine"
     extension: "md"
@@ -478,8 +495,9 @@ collections:
             summary: "{{name}} — {{role}} ({{affiliation}})"
             fields:
               - {label: "Nome", name: "name", widget: "string"}
-              - {label: "Indirizzo della pagina", name: "slug", widget: "string", pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Solo lettere minuscole, numeri e trattini (es. mario-rossi)"], hint: "Diventa l'indirizzo della pagina: deve essere unico. Niente spazi, solo trattini."}
+              - {label: "Indirizzo della pagina", name: "slug", widget: "string", pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Solo lettere minuscole, numeri e trattini (es. mario-rossi)"], hint: "Diventa l'indirizzo della pagina: deve essere unico (due persone con lo stesso indirizzo: sul sito compare solo la prima). Niente spazi, solo trattini. Non cambiarlo dopo la creazione: la persona sparirebbe dai comitati in «Struttura redazione» e il vecchio indirizzo smetterebbe di funzionare."}
               - {label: "Ruolo principale / Titolo", name: "role", widget: "string", hint: "Ruolo identitario in Maydan (es. fondatore, direttore emerito). Per il ruolo operativo attuale o storico, vedi la sezione 'Struttura redazione'."}
+              - {label: "Ruolo (EN)", name: "role_en", widget: "string", required: false, hint: "Il ruolo sul profilo inglese, es. «Editor». Se vuoto: i ruoli già noti (Redazione, Direttore responsabile…) si traducono da soli, gli altri restano in italiano."}
               - {label: "Affiliazione", name: "affiliation", widget: "string", required: false}
               - {label: "Affiliazione (EN)", name: "affiliation_en", widget: "string", required: false}
               - {label: "Bio (IT)", name: "bio", widget: "text", required: false}
