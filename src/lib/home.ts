@@ -104,3 +104,10 @@ export function riquadriHome(riquadri: Riquadro[] | undefined, lang: Lang): Card
 	}
 	return cards;
 }
+
+// I link scelti nel CMS sono salvati come nome della pagina (uguale nelle due lingue):
+// l'indirizzo completo si costruisce qui. Un indirizzo già completo (/… o https://…) resta com'è.
+export function linkVoce(voce: string | undefined, sezione: "attivita" | "pagine" | "pubblicazioni", lang: Lang): string {
+	if (!voce) return "";
+	return voce.startsWith("/") || /^https?:/.test(voce) ? voce : `/${lang}/${sezione}/${voce}`;
+}

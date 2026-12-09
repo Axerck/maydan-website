@@ -1,6 +1,7 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import { inlineMd } from "../../../lib/inline-md";
+import { linkVoce } from "../../../lib/home";
 import callData from "../../../data/call-e-linee-guida-it.json";
 import type { CallELineeGuidaData } from "../../../data/types";
 
@@ -37,7 +38,7 @@ const data = callData as CallELineeGuidaData;
 				</p>
 				{data.active_call.more_link && (
 					<p>
-						<a href={data.active_call.more_link}>{data.active_call.more_label || "Leggi tutto"} &rarr;</a>
+						<a href={linkVoce(data.active_call.more_link, "attivita", "it")}>{data.active_call.more_label || "Leggi tutto"} &rarr;</a>
 					</p>
 				)}
 				<!-- <p>Descrizione call</p> -->

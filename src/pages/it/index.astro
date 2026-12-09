@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import homepageData from "../../data/homepage-it.json";
 import { inlineMd } from "../../lib/inline-md";
-import { riquadriHome } from "../../lib/home";
+import { riquadriHome, linkVoce } from "../../lib/home";
 import callData from "../../data/call-e-linee-guida-it.json";
 import type { HomepageData, CallELineeGuidaData } from "../../data/types";
 
@@ -33,7 +33,7 @@ const call = (callData as CallELineeGuidaData).active_call;
             target="_blank">Scarica la Call (PDF)</a
           >
           {call.more_link && (
-            <a href={call.more_link} class="card-link" style="margin-left: 1rem"
+            <a href={linkVoce(call.more_link, "attivita", "it")} class="card-link" style="margin-left: 1rem"
               >{call.more_label || "Leggi tutto"} &rarr;</a
             >
           )}
@@ -72,7 +72,7 @@ const call = (callData as CallELineeGuidaData).active_call;
         {data.activities_card.items.map((item) => (
           <li>
             {item.link ? (
-              <a href={item.link}>{item.label}</a>
+              <a href={linkVoce(item.link, "attivita", "it")}>{item.label}</a>
             ) : (
               item.label
             )}
@@ -90,7 +90,7 @@ const call = (callData as CallELineeGuidaData).active_call;
               {data.activities_card.altro_section.items.map((item) => (
                 <li>
                   {item.link ? (
-                    <a href={item.link}>{item.label}</a>
+                    <a href={linkVoce(item.link, "pagine", "it")}>{item.label}</a>
                   ) : (
                     item.label
                   )}
