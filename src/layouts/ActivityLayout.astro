@@ -70,7 +70,6 @@ const ctaLink: CtaLink | undefined = frontmatter.cta_link;
 
         <div class="activity-content">
             <slot />
-        </div>
 
         {
             imageGallery.length > 0 && (
@@ -123,6 +122,7 @@ const ctaLink: CtaLink | undefined = frontmatter.cta_link;
                 </div>
             )
         }
+        </div>
 
         <div class="activity-footer">
             <a href={backLinkUrl} class="back-link">{backLinkText}</a>
@@ -193,15 +193,15 @@ const ctaLink: CtaLink | undefined = frontmatter.cta_link;
     /* CTA link block */
     .activity-cta {
         margin: 1.5rem 0;
+        font-size: 1.15rem;
+        line-height: 1.8;
     }
-    .activity-cta-bottom {
-        margin-top: 3rem;
-    }
+    .activity-content .activity-cta a,
     .activity-cta a {
         font-family: var(--font-sans, sans-serif);
         font-size: 1.05rem;
         font-weight: 500;
-        color: #333;
+        color: var(--primary-color, #0056b3);
         text-decoration: none;
         letter-spacing: 0.02em;
         transition: color 0.2s;
@@ -244,10 +244,7 @@ const ctaLink: CtaLink | undefined = frontmatter.cta_link;
         display: flex;
         flex-direction: column;
         gap: 3rem;
-        margin: 3rem 0;
-    }
-    .download-item {
-        text-align: center;
+        margin-top: 3rem;
     }
     .download-item h3 {
         margin-bottom: 1rem;

@@ -29,7 +29,7 @@ const data = callData as CallELineeGuidaData;
 					{
 						data.active_call.deadlines.map((d, i) => (
 							<Fragment>
-								✦ <Fragment set:html={inlineMd(d)} />
+								✦ <Fragment set:html={inlineMd(d).replace(/<\/?strong>/g, "")} />
 								{i < data.active_call.deadlines.length - 1 && <br />}
 							</Fragment>
 						))

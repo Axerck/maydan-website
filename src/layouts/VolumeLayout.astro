@@ -97,7 +97,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
                   {prefazione.map((item) => (
                     <li>
                       <strong set:html={inlineMd(item.titolo || labels.defaultPrefaceTitle)} />
-                      {item.autore && <em>{item.autore}</em>}
+                      {item.autore && <Fragment><em>{item.autore}</em><br /></Fragment>}
                       <a href={item.pdf} target="_blank" rel="noopener noreferrer">
                         {labels.pdf}
                       </a>
@@ -116,7 +116,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
                   {editoriale.map((item) => (
                     <li>
                       <strong set:html={inlineMd(item.titolo || labels.defaultEditorialTitle)} />
-                      {item.autore && <em>{item.autore}</em>}
+                      {item.autore && <Fragment><em>{item.autore}</em><br /></Fragment>}
                       <a href={item.pdf} target="_blank" rel="noopener noreferrer">
                         {labels.pdf}
                       </a>
@@ -135,7 +135,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
                   {articoli.map((item) => (
                     <li>
                       <strong set:html={inlineMd(item.titolo || "")} />
-                      {item.autore && <em>{item.autore}</em>}
+                      {item.autore && <Fragment><em>{item.autore}</em><br /></Fragment>}
                       <a href={item.pdf} target="_blank" rel="noopener noreferrer">
                         {labels.pdf}
                       </a>
@@ -154,7 +154,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
                   {workingPaper.map((item) => (
                     <li>
                       <strong set:html={inlineMd(item.titolo || "")} />
-                      {item.autore && <em>{item.autore}</em>}
+                      {item.autore && <Fragment><em>{item.autore}</em><br /></Fragment>}
                       <a href={item.pdf} target="_blank" rel="noopener noreferrer">
                         {labels.pdf}
                       </a>
@@ -173,7 +173,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
                   {varia.map((item) => (
                     <li>
                       <strong set:html={inlineMd(item.titolo || "")} />
-                      {item.autore && <em>{item.autore}</em>}
+                      {item.autore && <Fragment><em>{item.autore}</em><br /></Fragment>}
                       <a href={item.pdf} target="_blank" rel="noopener noreferrer">
                         {labels.pdf}
                       </a>
@@ -192,7 +192,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
                   {recensioni.map((item) => (
                     <li>
                       <strong set:html={inlineMd(item.titolo || "")} />
-                      {item.autore && <em>{item.autore}</em>}
+                      {item.autore && <Fragment><em>{item.autore}</em><br /></Fragment>}
                       <a href={item.pdf} target="_blank" rel="noopener noreferrer">
                         {labels.pdf}
                       </a>
