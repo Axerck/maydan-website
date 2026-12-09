@@ -311,5 +311,32 @@ const periodicaJsonLd = {
 				{t.made_with} <a href="https://e-newsletter.eu" class="footer-credito-logo" target="_blank" rel="noopener"><img src="/img/e-newsletter.svg" alt="e-newsletter" width="110" height="20" loading="lazy" /></a>, {t.service_by} <a href="https://luigisausa.me" target="_blank" rel="noopener">Luigi Sausa</a>
 			</div>
 		</footer>
+		<!-- Cambio lingua: la pagina nell'altra lingua si apre allo stesso punto (in proporzione) di quella che si stava leggendo -->
+		<script is:inline>
+			(function () {
+				var KEY = "maydan-posizione-lingua";
+				document.querySelectorAll(".lang-switch a").forEach(function (a) {
+					a.addEventListener("click", function () {
+						var max = document.documentElement.scrollHeight - window.innerHeight;
+						try {
+							sessionStorage.setItem(KEY, JSON.stringify({ r: max > 0 ? window.scrollY / max : 0, t: Date.now() }));
+						} catch (e) {}
+					});
+				});
+				var saved;
+				try {
+					saved = JSON.parse(sessionStorage.getItem(KEY) || "null");
+					sessionStorage.removeItem(KEY);
+				} catch (e) {}
+				if (!saved || Date.now() - saved.t > 15000 || !saved.r) return;
+				var torna = function () {
+					var max = document.documentElement.scrollHeight - window.innerHeight;
+					if (max > 0) window.scrollTo(0, Math.round(saved.r * max));
+				};
+				torna();
+				// le immagini cambiano l'altezza della pagina mentre si caricano: si riallinea a caricamento finito
+				window.addEventListener("load", torna, { once: true });
+			})();
+		</script>
 	</body>
 </html>
