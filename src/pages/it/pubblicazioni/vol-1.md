@@ -11,6 +11,7 @@ prefazione:
 editoriale:
   - autore: "Annamaria Bianco (Université d’Aix-Marseille, IREMAM / Università degli Studi di Napoli “L’Orientale”)"
     pdf: "/pdf/vol-1/editoriale.pdf"
+titolo_articoli: "Ricerche originali"
 articoli:
   - titolo: "Troubled waters. The Iran-Iraq Sovereignty Dispute Over The Šaṭṭ al-ʿArab River (1961–1980)"
     autore: "Roberto Renino & Martina Brunelli (Scuola Superiore Sant’Anna)"

@@ -5,8 +5,9 @@ date: "2026-09-11"
 description: "Naples, 18–19 February 2027, University of Naples L'Orientale. Deadline for proposals: 23 October 2026."
 cover: "/img/attivita/giornate-maydan-sesamo-2027.jpg"
 pdf_attachments:
-  - titolo: "Call for Papers (in Italian)"
+  - titolo: "Call for Papers"
     url: "/pdf/calls/Call-for-Papers-Le-giornate-di-studio-di-Maydan-e-SeSaMO-terza-edizione.pdf"
+    etichetta: "Download the Call for Papers (PDF, in Italian)"
 ---
 
 The call for papers for the third edition of the study days of *Maydan: rivista sui mondi arabi, semitici e islamici* and SeSaMO (Società per gli Studi sul Medio Oriente) is now open. The study days will take place on **18 and 19 February 2027** at the University of Naples L'Orientale.

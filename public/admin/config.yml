@@ -89,6 +89,7 @@ collections:
           - {label: "Titolo (opzionale)", name: "titolo", widget: "string", required: false}
           - {label: "Autore", name: "autore", widget: "string"}
           - {label: "PDF", name: "pdf", widget: "file", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - {label: "Titolo della sezione articoli", name: "titolo_articoli", widget: "string", required: false, hint: "Facoltativo. Se vuoto, la sezione si chiama «Articoli». Nel Vol. 1 è «Ricerche originali»."}
       - label: "Articoli"
         name: "articoli"
         widget: "list"
@@ -154,6 +155,7 @@ collections:
           - {label: "Title (optional)", name: "titolo", widget: "string", required: false}
           - {label: "Author", name: "autore", widget: "string"}
           - {label: "PDF", name: "pdf", widget: "file", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - {label: "Articles section title", name: "titolo_articoli", widget: "string", required: false, hint: "Optional. If empty, the section is called “Articles”."}
       - label: "Articles"
         name: "articoli"
         widget: "list"
@@ -210,6 +212,7 @@ collections:
           - {label: "Titolo", name: "titolo", widget: "string"}
           - {label: "URL", name: "url", widget: "file", media_folder: "/public/pdf/attivita", public_folder: "/pdf/attivita"}
           - {label: "Descrizione", name: "descrizione", widget: "string", required: false}
+          - {label: "Testo del pulsante", name: "etichetta", widget: "string", required: false, hint: "Facoltativo. Se vuoto, il pulsante dice «Scarica (PDF)». Esempio: «Scarica il programma (PDF)»."}
       - label: "Galleria immagini"
         name: "image_gallery"
         widget: "list"
@@ -250,6 +253,7 @@ collections:
           - {label: "Title", name: "titolo", widget: "string"}
           - {label: "URL", name: "url", widget: "file", media_folder: "/public/pdf/attivita", public_folder: "/pdf/attivita"}
           - {label: "Description", name: "descrizione", widget: "string", required: false}
+          - {label: "Button text", name: "etichetta", widget: "string", required: false, hint: "Optional. If empty, the button says “Download (PDF)”."}
       - label: "Image gallery"
         name: "image_gallery"
         widget: "list"

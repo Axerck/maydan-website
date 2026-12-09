@@ -7,6 +7,7 @@ cover: "/img/attivita/locandina_giornate di studio di maydan e sesamo_prima ediz
 pdf_attachments:
   - titolo: "Programma"
     url: "/pdf/attivita/Programma_locandina_giornate di studio di maydan e sesamo_prima edizione.pdf"
+    etichetta: "Scarica il programma (PDF)"
 ---
 
 Le giornate di studio di Maydan e SeSaMO – Società Italiana di Studi sul Medio Oriente, organizzate in collaborazione con il Dipartimento ISO (istituto italiano di studi orientali) dell’Università di Roma “Sapienza”, sono il secondo evento in presenza organizzato da Maydan e rivolto a laureande/i, laureate/i e dottorande/i.

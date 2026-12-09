@@ -7,7 +7,8 @@ const isEn = locale === "en";
 
 const labels = isEn
   ? {
-      downloadFull: "Download Full Volume",
+      fullIssue: "Full Issue",
+      downloadFull: "Download full Issue",
       pdf: "Download PDF",
       preface: "Preface",
       editorial: "Editorial",
@@ -19,7 +20,8 @@ const labels = isEn
       defaultPrefaceTitle: "Preface",
     }
   : {
-      downloadFull: "Download Full Volume",
+      fullIssue: "Volume completo",
+      downloadFull: "Scarica il volume completo",
       pdf: "Scarica PDF",
       preface: "Prefazione",
       editorial: "Editoriale",
@@ -63,21 +65,6 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
             class="volume-cover-img"
           />
         </div>
-
-        {
-          frontmatter.pdf_full_link && (
-            <div class="volume-action">
-              <a
-                href={frontmatter.pdf_full_link}
-                class="btn-download-full"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {labels.downloadFull}
-              </a>
-            </div>
-          )
-        }
       </aside>
 
       <!-- Right Column: Content -->
@@ -89,6 +76,19 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
         </header>
 
         <div class="volume-toc-content">
+          {
+            frontmatter.pdf_full_link && (
+              <section>
+                <h2>{labels.fullIssue}</h2>
+                <ul>
+                  <li>
+                    <a href={frontmatter.pdf_full_link}>{labels.downloadFull}</a>
+                  </li>
+                </ul>
+              </section>
+            )
+          }
+
           {
             prefazione.length > 0 && (
               <section>
@@ -130,7 +130,7 @@ const recensioni: Entry[] = frontmatter.recensioni || [];
           {
             articoli.length > 0 && (
               <section>
-                <h2>{labels.articles}</h2>
+                <h2>{frontmatter.titolo_articoli || labels.articles}</h2>
                 <ol>
                   {articoli.map((item) => (
                     <li>

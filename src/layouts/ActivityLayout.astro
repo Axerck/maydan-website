@@ -10,7 +10,7 @@ const backLinkText = isEn ? "← Back to activities" : "← Torna alle attività
 const backLinkUrl = isEn ? "/en/attivita" : "/it/attivita";
 const downloadLabel = isEn ? "Download (PDF)" : "Scarica (PDF)";
 
-type PdfAttachment = { titolo: string; url: string; descrizione?: string };
+type PdfAttachment = { titolo: string; url: string; descrizione?: string; etichetta?: string };
 type ImageAttachment = { titolo?: string; url: string; alt?: string };
 type CtaLink = { url: string; label: string };
 
@@ -102,7 +102,7 @@ const ctaLink: CtaLink | undefined = frontmatter.cta_link;
                                 rel="noopener noreferrer"
                                 class="pdf-link"
                             >
-                                <span class="icon">📄</span> {downloadLabel}
+                                <span class="icon">📄</span> {pdf.etichetta || downloadLabel}
                             </a>
                         </div>
                     ))}

@@ -7,6 +7,7 @@ cover: "/img/attivita/giornate-maydan-sesamo-2027.jpg"
 pdf_attachments:
   - titolo: "Call for Papers"
     url: "/pdf/calls/Call-for-Papers-Le-giornate-di-studio-di-Maydan-e-SeSaMO-terza-edizione.pdf"
+    etichetta: "Scarica la Call for Papers (PDF)"
 ---
 
 È online la call for papers per la terza edizione delle giornate di studio di *Maydan: rivista sui mondi arabi, semitici e islamici* e SeSaMO (Società per gli Studi sul Medio Oriente), che si terranno il **18 e 19 febbraio 2027** presso l'Università di Napoli L'Orientale.
