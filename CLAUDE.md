@@ -26,6 +26,20 @@ Stato aggiornato al 9 dicembre 2026.
 - **Pannello e dati**: ogni campo del pannello corrisponde ai file; `node scripts/controlla-lingue.cjs` verifica che i campi «uguali nelle due
   lingue» abbiano davvero lo stesso valore in italiano e in inglese (va rifatto ogni volta che si tocca `config.yml`).
 
+- **Collaudo «prova a romperlo»** (agente che simula gli errori di un redattore, circa 25 prove sui file): le falle trovate sono corrette
+  nel commit `82bad00` (immagine senza «/» iniziale che bloccava la costruzione, volume senza data in fondo al feed, tre regole diverse per
+  l'«ultimo volume», doppioni in Team e nei comitati, riquadro con volume cancellato, titoli con `<`, ruolo non tradotto).
+- **Pannello vero, sull'anteprima** (dal Chrome di Luigi, già dentro con il link via email): creata un'attività di prova solo in italiano,
+  salvata come bozza, pubblicata, riaperta, riattivato l'inglese, cancellata. Risultati:
+  - «Disabilita Inglese» c'è nel menu della lingua: una voce può esistere solo in italiano; riattivando l'inglese viene scritto solo il file
+    inglese, nella cartella giusta, con data e layout copiati dall'italiano;
+  - la bozza sta su un ramo `cms/…` con una richiesta di unione, e **non fa partire costruzioni su Cloudflare** (nessun controllo Cloudflare
+    sul commit della bozza); pubblicare = un commit su `cms-integration` = una costruzione (circa un minuto);
+  - i campi facoltativi vuoti non vengono scritti nel file; titolo con virgolette, `&` e `<` esce giusto in pagina, elenco e feed;
+  - la voce solo italiana non ha pagina inglese (404), la bandierina porta a `/en/`, non compare nell'elenco inglese;
+  - eliminare è in due passaggi (prima «In attesa di eliminazione», poi «Elimina» definitivo); alla fine nessun file, ramo o richiesta rimasti.
+  Non provati dal vivo: caricamento di file e immagini, salvataggio di Homepage e Call, creazione di un volume (vedi «Da fare prima del passaggio»).
+
 Differenze dal sito online approvate da Luigi (non correggerle):
 scritta del logo accanto al simbolo; «Accedi» e credito nel piè di pagina; call in homepage con lo stesso testo della pagina Call
 («– terza edizione» e la riga sulla comunicazione di accettazione); gruppo «Tesoriere» vuoto nascosto (Maydan oggi non ha un tesoriere);
@@ -64,7 +78,17 @@ italiano compare solo sulla pagina italiana.
   pubblicato), Attività, Personalizzato (scritto a mano: oggi il Comunicato). Titolo, immagine e testo arrivano dalla pagina scelta
   (`src/lib/home.ts`); ogni volume ha il gruppo facoltativo «Versione per la homepage» per un testo su misura (compilato nel Vol. 5).
   La call in cima alla home arriva da «Call e linee guida».
-- I link scelti nel pannello sono salvati come nome della pagina; l'indirizzo con la lingua lo costruisce `linkVoce()` in `src/lib/home.ts`.
+- **Inglese facoltativo** (deciso da Luigi) in Volumi, Attività e Pagine in più (`i18n: { initial_locales: "all" }`): parte attivo e si spegne
+  con «Disabilita Inglese». In Homepage, Call, Chi siamo e Contatti resta obbligatorio (quelle pagine inglesi esistono sempre).
+- **Link scritti una volta sola** (deciso da Luigi): i link scelti nel pannello sono salvati come nome della pagina, e nel riquadro
+  personalizzato si scrive l'indirizzo italiano (`/it/…`). `linkVoce()` e `linkLocale()` in `src/lib/home.ts` portano chi legge in inglese
+  alla pagina inglese se esiste, altrimenti a quella italiana: mai a un 404.
+- **Volumi**: campo «Numero del volume» (decide il nome del file `vol-N` e l'ordine); una sola regola per l'ordine in `src/lib/volumi.ts`
+  (numero, poi data, poi anno), usata da homepage, elenco «Numeri» e feed. Un riquadro che punta a un volume cancellato mostra l'ultimo.
+- **Team e comitati**: due persone con lo stesso indirizzo → vale la prima; due comitati con lo stesso anno → vale il primo; una persona citata
+  in un comitato ma assente in Team non compare (avviso `[struttura]` nel registro della costruzione). Campo «Ruolo (EN)» facoltativo.
+- `output.omit_empty_optional_fields: true`: i campi facoltativi vuoti non vengono scritti nei file.
+- `astro.config.mjs` ha un piccolo plugin (`immaginiAssolute`) che aggiunge «/» alle immagini scritte a mano nel testo senza barra iniziale.
 - Campi aggiunti per restare uguali al sito online: «Titolo della sezione articoli» nei volumi (Vol. 1: «Ricerche originali»),
   «Testo del pulsante» negli allegati delle attività.
 
@@ -79,22 +103,44 @@ italiano compare solo sulla pagina italiana.
 
 ## Da fare prima del passaggio
 
-1. **Provare dal vivo il pannello bilingue** sull'anteprima (non ancora fatto: lo guarda Luigi). Due comportamenti sono noti solo dalla
-   documentazione di Sveltia: gli elenchi compilati una volta con dentro un testo da tradurre (es. Volumi → Articoli) e i riquadri a scelta
-   della home dentro una voce bilingue. Se uno non funziona, quell'elenco torna separato per lingua (`i18n: true` sulla lista e sui suoi campi).
-2. Una pubblicazione di prova e un accesso con link via email, poi controllare che il commit tocchi solo i file giusti (italiano e inglese).
-3. Ridurre le costruzioni su Cloudflare quando il sito è online (Luigi vuole il minor numero possibile di chiamate a GitHub e Cloudflare):
-   limitare le anteprime ai rami che servono (le bozze del CMS stanno su rami a parte: da verificare nel pannello Cloudflare) e valutare
-   `[skip ci]` nei messaggi di commit di caricamenti e cancellazioni di file.
+Il sito e il pannello sono pronti; restano questi controlli e queste scelte.
 
-## Da fare al passaggio su maydan.it
+1. **Tre prove dal vivo non ancora fatte** (sull'anteprima, con voci «PROVA COLLAUDO» da cancellare subito dopo):
+   caricare un PDF e un'immagine in un'attività; salvare Homepage e Call senza cambiare nulla e controllare che il commit non tocchi altro;
+   creare la bozza di un volume e controllare che il file si chiami `vol-N.md` (il modello `slug: "vol-{{fields.numero}}"` è preso dalla
+   documentazione di Sveltia; se il nome fosse diverso il sito funziona lo stesso, cambia solo l'indirizzo della pagina).
+2. **Scelte aperte di Luigi**: togliere o no i campi «Scritta del link» dei riquadri (testi fissi «Vai al numero» / «Leggi tutto»);
+   avviso email di Cloudflare quando una costruzione fallisce (rimandato: ricordarglielo, serve proprio per i casi in cui un errore blocca il sito).
+3. **Chiamate a GitHub e Cloudflare** (Luigi le vuole al minimo quando il sito è online). Misurato: le bozze non costruiscono nulla;
+   ogni pubblicazione è un commit e una costruzione. Da valutare `[skip ci]` nei messaggi di caricamento ed eliminazione di file
+   (`commit_messages` in `config.yml`), che nel collaudo di ottobre producevano commit separati.
+4. Redattori: Luigi li aggiunge come amministratori della newsletter `maydan` su e-newsletter. Guida per la redazione (vedi «In sospeso»).
 
-1. In `~/Sites/maydan-cms-auth/wrangler.toml` cambiare `PANNELLO_REDAZIONE`, `LOGO_URL`, `SITO_URL` verso https://maydan.it/… e ripubblicare il worker.
-2. In `config.yml` il `branch` del backend diventa `main`.
-3. Regola GitHub «Protect main» (richiede una PR approvata): togliere la regola sulle PR o mettere la GitHub App tra le eccezioni, altrimenti il CMS non può salvare.
-   «Proteggi la storia del sito» (niente cancellazioni né force-push su `main` e `cms-integration`) resta.
-4. Rifare i controlli: `scripts/confronta-testi.py`, URL, canonical, sitemap, robots, title/description, redirect. Poi Search Console
-   (proprietà maydan.it da aggiungere: serve chi gestisce il DNS).
+Come provare il pannello da una sessione di Claude: il browser interno non supporta il lavoro sui file locali e non ha l'accesso;
+funziona lo strumento «Control Chrome» sul Chrome di Luigi (aprire `…/admin/`, leggere e cliccare con JavaScript), se lui è già entrato.
+Dopo ogni salvataggio: `git fetch --prune origin` e guardare rami `origin/cms/…` e `git log origin/cms-integration`.
+
+## Da fare al passaggio su maydan.it (in quest'ordine)
+
+Prima: avvisare la redazione di non usare il pannello durante il passaggio; controllare che non ci siano bozze aperte (`git branch -r | grep cms/`).
+
+1. Portare su `cms-integration` eventuali novità di `main` (`git log origin/cms-integration..origin/main`).
+2. Rifare i controlli sul ramo aggiornato: `npm run build` nei due progetti, `python3 scripts/confronta-testi.py ~/Sites/maydan/dist dist`
+   (devono restare solo le differenze approvate), `node scripts/controlla-lingue.cjs`, e a mano: `dist/sitemap-0.xml`, `robots.txt`,
+   `public/_redirects`, canonical e hreflang di due o tre pagine.
+3. In `config.yml` il `branch` del backend diventa `main` (nello stesso commit che si unisce).
+4. Regola GitHub «Protect main» (richiede una PR approvata): togliere la regola sulle PR o mettere la GitHub App «Maydan redazione» tra le
+   eccezioni, altrimenti il CMS non può salvare. «Proteggi la storia del sito» (niente cancellazioni né force-push) resta.
+5. Unire `cms-integration` in `main` (PR #1 su GitHub): Cloudflare pubblica maydan.it. Su `/` c'è già una regola del dominio verso `/it/`.
+6. In `~/Sites/maydan-cms-auth/wrangler.toml` cambiare `PANNELLO_REDAZIONE`, `LOGO_URL`, `SITO_URL` verso https://maydan.it/… e ripubblicare il worker.
+   In `src/layouts/Layout.astro` `PAGINA_ACCESSO` resta l'indirizzo del worker.
+7. Subito dopo, su maydan.it: home it/en, un volume, un'attività, Contatti (modulo MailerLite), la 404, due redirect vecchi
+   (`/it/call-e-linee-guida/vol-4`, `/it/comitato-editoriale/archivio-2023`), `sitemap-index.xml`, `robots.txt`, assenza di `noindex`
+   sulle pagine pubbliche; poi un accesso al pannello e una pubblicazione di prova (creare e cancellare).
+8. Search Console (proprietà maydan.it da aggiungere: serve chi gestisce il DNS): inviare la sitemap e tenere d'occhio per qualche settimana
+   pagine non trovate e posizione per «maydan».
+
+Se qualcosa va storto: su GitHub annullare l'unione (revert della PR) riporta online il sito vecchio; il worker si rimette com'era con i tre valori di prima.
 
 ## Newsletter e Google
 
