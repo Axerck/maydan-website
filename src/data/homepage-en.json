@@ -1,8 +1,7 @@
 {
   "riquadri": [
     {
-      "tipo": "volume",
-      "voce": ""
+      "tipo": "volume"
     },
     {
       "tipo": "personalizzato",
@@ -22,23 +21,19 @@
         "link": "questionario-precariato-2025"
       },
       {
-        "label": "Maydan and SeSaMO Study Days",
-        "link": ""
+        "label": "Maydan and SeSaMO Study Days"
       },
       {
-        "label": "Online Seminars and Training",
-        "link": ""
+        "label": "Online Seminars and Training"
       },
       {
-        "label": "Annual Call for Papers",
-        "link": ""
+        "label": "Annual Call for Papers"
       }
     ],
     "main_link": "/en/attivita",
     "main_link_label": "Discover all activities",
     "altro_section": {
-      "title": "Other",
-      "items": []
+      "title": "Other"
     }
   },
   "collaborations": {

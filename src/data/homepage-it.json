@@ -1,14 +1,13 @@
 {
   "riquadri": [
     {
-      "tipo": "volume",
-      "voce": ""
+      "tipo": "volume"
     },
     {
       "tipo": "personalizzato",
       "title": "Comunicato del Comitato editoriale",
       "image": "/img/melone_comunicato.jpg",
-      "image_alt": "Comunicato Maydan",
+      "image_alt": "Comunicato Maydan PROVA",
       "description": "Comunicato sulla decolonizzazione dei saperi e la violenza coloniale.",
       "link": "/it/comunicato",
       "link_label": "Leggi il comunicato"
@@ -22,23 +21,19 @@
         "link": "questionario-precariato-2025"
       },
       {
-        "label": "Giornate di studio Maydan e SeSaMO",
-        "link": ""
+        "label": "Giornate di studio Maydan e SeSaMO"
       },
       {
-        "label": "Seminari e formazioni online",
-        "link": ""
+        "label": "Seminari e formazioni online"
       },
       {
-        "label": "Call for Papers annuali",
-        "link": ""
+        "label": "Call for Papers annuali"
       }
     ],
     "main_link": "/it/attivita",
     "main_link_label": "Scopri tutte le attività",
     "altro_section": {
-      "title": "Altro",
-      "items": []
+      "title": "Altro"
     }
   },
   "collaborations": {
