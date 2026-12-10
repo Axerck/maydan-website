@@ -13,11 +13,13 @@ Stato aggiornato al 10 dicembre 2026.
   possono scrivere direttamente). Il ramo `cms-integration` e la sua anteprima restano ma non servono più; `~/Sites/maydan` è la copia
   del sito vecchio (fermo a `5057b8f`), utile solo per confronti.
 - Per tornare al sito vecchio: su GitHub annullare l'unione della PR #1 (revert) e rimettere nel worker i tre indirizzi dell'anteprima.
-- **Ancora da fare dopo la messa online**: ripubblicare il worker `maydan-cms-auth` (il file `wrangler.toml` punta già a maydan.it, commit
-  `664519f` nel suo repository locale, ma `wrangler` su questo computer è collegato a un altro account Cloudflare: serve `wrangler login`
-  con l'account di Maydan; finché non è fatto, dopo l'accesso con il link via email si arriva al pannello dell'anteprima, che comunque
-  salva su `main`); accesso al pannello su maydan.it con una pubblicazione di prova; Search Console; redattori; guida; passaggio del
-  repository all'organizzazione `RivistaMaydan` (deciso da Luigi: dopo la messa online).
+- Worker `maydan-cms-auth` ripubblicato il 10 dicembre 2026 con gli indirizzi di maydan.it (commit `664519f` nel suo repository locale):
+  la pagina d'accesso porta a `https://maydan.it/admin/`. Per pubblicarlo: `wrangler deploy` in `~/Sites/maydan-cms-auth`; `wrangler` su
+  questo computer è collegato di norma a un altro account Cloudflare, l'accesso dell'account di Maydan è salvato in
+  `~/Library/Preferences/.wrangler/config/default.toml.maydan` (copiarlo su `default.toml` per il tempo della pubblicazione, poi rimettere
+  l'altro; se è scaduto: `wrangler login` e Luigi autorizza come `maydan-gestionale`).
+- **Ancora da fare dopo la messa online**: accesso al pannello su maydan.it con una pubblicazione di prova; Search Console; redattori;
+  guida; passaggio del repository all'organizzazione `RivistaMaydan` (deciso da Luigi: dopo la messa online).
 - Obiettivo di Luigi: mettere online il sito con il CMS così non deve più aggiornarlo lui. Condizioni: sito nuovo **uguale 1:1** a quello online
   (più logo animato e CMS), CMS intuitivo come quello di SeSaMO, nessun danno all'indicizzazione (Maydan è il primo risultato per «maydan»).
 - Il passaggio si fa in un momento in cui la redazione non sta scrivendo, dopo i controlli elencati sotto.
