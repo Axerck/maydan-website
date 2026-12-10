@@ -208,9 +208,11 @@ Se qualcosa va storto: su GitHub annullare l'unione (revert della PR) riporta on
   «Costruzione del sito fallita (maydan-website)»: tipo Pages «Project updates», evento «Deployment failed», ambienti Production e Preview,
   email all'indirizzo con cui Maydan è iscritta a Cloudflare (non a quello personale di Luigi). Provato lo stesso giorno con una
   costruzione fatta fallire apposta su un ramo di prova (poi cancellato): l'email è arrivata.
-- Guida per la redazione, da scrivere per ultima. Deve dire: i PDF vanno compressi prima di caricarli (il CMS comprime solo le immagini, limite 24 MB);
-  come si passa da italiano a inglese nella stessa voce e cosa si inserisce una volta sola; come funzionano i riquadri della home;
-  quando esce un volume nuovo la home si aggiorna da sola se il riquadro «Volume» è lasciato vuoto.
-  `documentazione.md` e `README.md` sono vecchi (descrivono il sito prima del CMS): vanno rifatti insieme alla guida.
+- **Documentazione rifatta il 10 dicembre 2026**: nel repository `guida-redazione.md` (per la redazione), `documentazione.md` e `README.md`
+  (tecniche). I documenti ufficiali stanno nella cartella Drive «Sito Maydan» come file Word: le versioni aggiornate sono in
+  `documenti-drive/` (cartella locale, fuori da git) e vanno caricate da Luigi sul Drive: «Manuale del CMS di Maydan» (redazione, stesso
+  testo di `guida-redazione.md`), «Manuale Amministratore — Maydan CMS» (v2.0), «Documentazione Infrastruttura Email e Web» (ritoccata).
+  Da togliere dal Drive perché superati: «Guida alla Gestione del Sito Maydan» (prima del CMS), il doppione `MANUALE-ADMIN-MAYDAN.md`,
+  «strutture directory sito maydan». Se cambia il pannello, aggiornare guida e manuale insieme (`documenti-drive/sorgenti/*.md` → Word con pandoc).
 - Il repository resta per ora sull'account personale di Luigi; un giorno, dopo averne parlato con Maydan, passerà all'organizzazione GitHub `RivistaMaydan`
   (allora: `repo:` in `config.yml`, autorizzazione GitHub di Cloudflare Pages, trasferimento della GitHub App).
