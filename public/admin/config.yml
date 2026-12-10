@@ -16,8 +16,11 @@ backend:
     create: "Crea {{collection}} «{{slug}}» ({{author-name}})"
     update: "Modifica {{collection}} «{{slug}}» ({{author-name}})"
     delete: "Elimina {{collection}} «{{slug}}» ({{author-name}})"
-    uploadMedia: "Carica {{path}} ({{author-name}})"
-    deleteMedia: "Elimina {{path}} ({{author-name}})"
+    # [skip ci] = Cloudflare non ricostruisce il sito per questi commit. Riguarda solo i file caricati o cancellati
+    # dall'archivio dei file (fuori da una voce): vanno online alla prima pubblicazione vera. I file caricati dentro
+    # una voce viaggiano nel commit della voce e non passano da qui.
+    uploadMedia: "[skip ci] Carica {{path}} ({{author-name}})"
+    deleteMedia: "[skip ci] Elimina {{path}} ({{author-name}})"
 
 # Sviluppo locale: aprire /admin/index.html in un browser Chromium e cliccare
 # "Work with Local Repository". Sveltia usa la File System Access API per
@@ -38,6 +41,9 @@ publish_mode:
 logo:
   src: /admin/logo.svg
 
+# Cartella comune. Quasi ogni campo immagine o file ha però la sua cartella (media_folder sul campo), per tenere
+# in ordine i file nuovi: img/volumi, img/attivita, img/call, img/home, img/loghi, img/comunicati, img/pagine, team,
+# pdf/volumi, pdf/attivita, pdf/calls, pdf/comunicati. I file caricati prima restano dove sono (i loro indirizzi non cambiano).
 media_folder: "public/img"
 public_folder: "/img"
 
@@ -90,7 +96,7 @@ collections:
       - {label: "Numero del volume", name: "numero", widget: "number", value_type: "int", min: 1, i18n: "duplicate", hint: "Solo il numero, es. 6. Decide l’indirizzo della pagina (/it/pubblicazioni/vol-6) e qual è l’ultimo volume in homepage, nell’elenco «Numeri» e nel feed."}
       - {label: "Anno", name: "year", widget: "string", i18n: "duplicate", pattern: ["^\\d{4}$", "Anno a 4 cifre (es. 2026)"]}
       - {label: "Data di uscita", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Facoltativa. Serve al feed RSS (e quindi alla newsletter) per mettere il volume nell'ordine giusto."}
-      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate"}
+      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", media_folder: "/public/img/volumi", public_folder: "/img/volumi"}
       - {label: "Descrizione", name: "description", widget: "text", i18n: true, hint: "Una o due frasi. Compaiono sotto il titolo del volume, su Google, nel feed RSS e nel riquadro della homepage."}
       - {label: "PDF volume completo", name: "pdf_full_link", widget: "file", i18n: "duplicate", required: false, hint: "Compare in cima all’indice come «Scarica il volume completo».", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
       - label: "Versione per la homepage (facoltativa)"
@@ -102,7 +108,7 @@ collections:
         hint: "Serve solo quando questo volume compare nel riquadro della homepage. Lasciando tutto vuoto, il riquadro usa titolo, copertina e descrizione del volume."
         fields:
           - {label: "Titolo nel riquadro", name: "titolo", widget: "string", i18n: true, required: false}
-          - {label: "Immagine nel riquadro", name: "immagine", widget: "image", i18n: "duplicate", required: false}
+          - {label: "Immagine nel riquadro", name: "immagine", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/volumi", public_folder: "/img/volumi"}
           - {label: "Descrizione dell’immagine", name: "alt", widget: "string", i18n: true, required: false}
           - {label: "Testo nel riquadro", name: "descrizione", widget: "text", i18n: true, required: false}
       - label: "Prefazione"
@@ -257,7 +263,7 @@ collections:
                 summary: "{{fields.title}}"
                 fields:
                   - {label: "Titolo", name: "title", widget: "string", i18n: true}
-                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", required: false}
+                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/home", public_folder: "/img/home"}
                   - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true, required: false, hint: "Per chi non vede l’immagine e per Google."}
                   - {label: "Testo", name: "description", widget: "text", i18n: true, required: false}
                   - {label: "Indirizzo del link", name: "link", widget: "string", i18n: "duplicate", required: false, hint: "Scrivi l’indirizzo italiano, es. /it/comunicato (oppure un indirizzo completo https://…). Chi legge il sito in inglese viene portato da solo alla pagina inglese, se esiste."}
@@ -308,7 +314,7 @@ collections:
                 required: false
                 fields:
                   - {label: "Nome", name: "name", widget: "string", i18n: true}
-                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate"}
+                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", media_folder: "/public/img/loghi", public_folder: "/img/loghi"}
                   - {label: "URL", name: "url", widget: "string", i18n: "duplicate"}
 
   - name: "call-e-linee-guida"
@@ -331,7 +337,7 @@ collections:
               - {label: "Titolo sezione", name: "section_title", widget: "string", i18n: true, default: "Ultime Call for Papers"}
               - {label: "Titolo call", name: "title", widget: "string", i18n: true}
               - {label: "Data di pubblicazione", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Il giorno in cui la call esce. Serve al feed RSS: cambiala a ogni call nuova."}
-              - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate"}
+              - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", media_folder: "/public/img/call", public_folder: "/img/call"}
               - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true}
               - {label: "Link al PDF", name: "pdf_link", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/calls", public_folder: "/pdf/calls"}
               - {label: "Link «Leggi tutto» (opzionale)", name: "more_link", widget: "relation", i18n: "duplicate", collection: "attivita", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "date"], required: false, hint: "Un'attività con tutti i dettagli. Lascia vuoto per non mostrare il link."}
@@ -372,7 +378,7 @@ collections:
                 summary: "{{title}}"
                 fields:
                   - {label: "Titolo", name: "title", widget: "string", i18n: true}
-                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate"}
+                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", media_folder: "/public/img/call", public_folder: "/img/call"}
                   - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true}
                   - {label: "Link al PDF", name: "pdf_link", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/calls", public_folder: "/pdf/calls"}
 
@@ -444,7 +450,7 @@ collections:
           - {label: "Titolo della scheda del browser", name: "seo_title", widget: "string"}
           - {label: "Descrizione per Google", name: "seo_description", widget: "text"}
           - {label: "Titolo", name: "title", widget: "string"}
-          - {label: "Immagine", name: "image", widget: "image"}
+          - {label: "Immagine", name: "image", widget: "image", media_folder: "/public/img/comunicati", public_folder: "/img/comunicati"}
           - {label: "Testo alternativo dell'immagine", name: "image_alt", widget: "string"}
           - label: "Sezioni (una per lingua)"
             name: "sections"
@@ -473,7 +479,7 @@ collections:
       - {label: "Layout", name: "layout", widget: "hidden", i18n: "duplicate", default: "../../../layouts/PageLayout.astro"}
       - {label: "Titolo", name: "title", widget: "string", i18n: true}
       - {label: "Descrizione", name: "description", widget: "text", i18n: true, required: false, hint: "Una o due frasi di riassunto per Google."}
-      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", required: false}
+      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/pagine", public_folder: "/img/pagine"}
       - {label: "Nascondi copertina nella pagina", name: "hide_cover", widget: "boolean", i18n: "duplicate", required: false, default: false}
       - {label: "Contenuto", name: "body", widget: "markdown", i18n: true}
 

@@ -123,10 +123,13 @@ Il sito e il pannello sono pronti; restano questi controlli e queste scelte.
    degli errori (da capire quali: se il pannello blocca davvero la pubblicazione di una voce con l'inglese vuoto non è stato provato).
    Rimedio: **una voce senza titolo per il sito non esiste** (vedi «Com'è fatto»).
 2. **Scelte di Luigi (10 dicembre 2026)**: i campi «Scritta del link» dei riquadri **restano**; avviso email di Cloudflare sì, ma
-   verso l'organizzazione Maydan (vedi «In sospeso»).
+   verso l'organizzazione Maydan: fatto (vedi «In sospeso»).
 3. **Chiamate a GitHub e Cloudflare** (Luigi le vuole al minimo quando il sito è online). Misurato: le bozze non costruiscono nulla;
-   ogni pubblicazione è un commit e una costruzione, file caricati compresi. `[skip ci]` oggi non serve per i caricamenti fatti
-   dentro una voce; resta da vedere solo chi carica o cancella file dalla sezione «File» del pannello, fuori da una voce.
+   ogni pubblicazione è un commit e una costruzione, file caricati dentro la voce compresi (stesso commit).
+   Provato il 10 dicembre: caricare o cancellare un file dall'**archivio dei file** del pannello (icona delle foto, fuori da una voce)
+   fa subito un commit diretto su `cms-integration` («Carica …» / «Elimina …», `uploadMedia` e `deleteMedia` in `commit_messages`)
+   e una costruzione ciascuno. Con `[skip ci]` in quei due messaggi Cloudflare li salterebbe (il file va online alla prima
+   pubblicazione vera): **da decidere con Luigi**, non ancora messo.
 4. Redattori: Luigi li aggiunge come amministratori della newsletter `maydan` su e-newsletter. Guida per la redazione (vedi «In sospeso»).
 
 Come provare il pannello da una sessione di Claude: il browser interno non supporta il lavoro sui file locali e non ha l'accesso;
@@ -168,8 +171,10 @@ Se qualcosa va storto: su GitHub annullare l'unione (revert della PR) riporta on
 
 ## In sospeso
 
-- Avviso email di Cloudflare quando un deploy fallisce: Luigi ha detto sì il 10 dicembre 2026, ma deve arrivare a un indirizzo
-  dell'organizzazione Maydan, non al suo account personale (si imposta nelle notifiche dell'account Cloudflare `maydan-gestionale`).
+- Avviso email di Cloudflare quando una costruzione fallisce: **attivo dal 10 dicembre 2026**. Account `maydan-gestionale` → Notifications →
+  «Costruzione del sito fallita (maydan-website)»: tipo Pages «Project updates», evento «Deployment failed», ambienti Production e Preview,
+  email all'indirizzo con cui Maydan è iscritta a Cloudflare (non a quello personale di Luigi). Provato lo stesso giorno con una
+  costruzione fatta fallire apposta su un ramo di prova (poi cancellato): l'email è arrivata.
 - Guida per la redazione, da scrivere per ultima. Deve dire: i PDF vanno compressi prima di caricarli (il CMS comprime solo le immagini, limite 24 MB);
   come si passa da italiano a inglese nella stessa voce e cosa si inserisce una volta sola; come funzionano i riquadri della home;
   quando esce un volume nuovo la home si aggiorna da sola se il riquadro «Volume» è lasciato vuoto.
