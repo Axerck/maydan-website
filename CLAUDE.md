@@ -18,8 +18,21 @@ Stato aggiornato al 10 dicembre 2026.
   questo computer è collegato di norma a un altro account Cloudflare, l'accesso dell'account di Maydan è salvato in
   `~/Library/Preferences/.wrangler/config/default.toml.maydan` (copiarlo su `default.toml` per il tempo della pubblicazione, poi rimettere
   l'altro; se è scaduto: `wrangler login` e Luigi autorizza come `maydan-gestionale`).
-- **Ancora da fare dopo la messa online**: accesso al pannello su maydan.it con una pubblicazione di prova; Search Console; redattori;
-  guida; passaggio del repository all'organizzazione `RivistaMaydan` (deciso da Luigi: dopo la messa online).
+- **Prova sul sito vero (10 dicembre 2026)**: Luigi è entrato con il link via email da «Accedi» ed è arrivato su `maydan.it/admin/`;
+  creata, pubblicata e cancellata un'attività «PROVA COLLAUDO» (commit `821096f` e `fcb3813` su `main`, una costruzione ciascuno; niente
+  bozze, file o richieste rimasti). Cose imparate:
+  - «Salva e pubblica» **blocca** se mancano campi obbligatori («3 campi contengono errori», con la scheda Inglese segnata): la voce con
+    l'inglese vuoto si può salvare solo come bozza. La regola del sito sulle voci senza titolo resta come seconda protezione.
+  - Cancellare una voce pubblicata: nell'elenco «Elimina» la mette «In attesa di eliminazione»; per renderla definitiva bisogna **aprire
+    la voce** e cliccare «Elimina» lì («Verrà rimossa immediatamente»). Ripetere «Elimina» dall'elenco invece annulla la cancellazione.
+  - Dopo la cancellazione la pagina sparisce subito da elenchi, feed e sitemap, ma l'indirizzo diretto può rispondere ancora per un po'
+    (visto: `cache-control: s-maxage=604800` sulla pagina cancellata, 404 con un parametro qualsiasi; sembra la conservazione dei file
+    vecchi di Cloudflare Pages, fino a una settimana). Se serve toglierla subito: svuotare la memoria di quell'indirizzo da Cloudflare.
+  - Chi apre `maydan.it/admin/` senza essere mai entrato vede solo «Accedi con GitHub»: i redattori devono partire da «Accedi» nel piè
+    di pagina (la prima volta con l'email; poi «Vai al pannello»).
+- **Ancora da fare dopo la messa online**: Search Console; redattori (Luigi li aggiunge su e-newsletter; Maydan per la newsletter usa
+  ancora un altro servizio, quindi il ruolo di amministratore lì serve solo per il pannello); guida; passaggio del repository
+  all'organizzazione `RivistaMaydan` (deciso da Luigi: dopo la messa online).
 - Obiettivo di Luigi: mettere online il sito con il CMS così non deve più aggiornarlo lui. Condizioni: sito nuovo **uguale 1:1** a quello online
   (più logo animato e CMS), CMS intuitivo come quello di SeSaMO, nessun danno all'indicizzazione (Maydan è il primo risultato per «maydan»).
 - Il passaggio si fa in un momento in cui la redazione non sta scrivendo, dopo i controlli elencati sotto.
