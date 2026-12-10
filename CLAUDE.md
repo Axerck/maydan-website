@@ -7,11 +7,17 @@ Stato aggiornato al 10 dicembre 2026.
 
 ## Dove siamo
 
-- **maydan.it serve ancora il sito vecchio** (ramo `main`, copia locale in `~/Sites/maydan`). Il sito nuovo con il CMS vive sul ramo `cms-integration`
-  (copia locale in `~/Sites/maydan-cms`), in anteprima su https://cms-integration.maydan-website.pages.dev
-  (Cloudflare Pages manda già `X-Robots-Tag: noindex` sulle anteprime).
-- Il contenuto di `main` è tutto su `cms-integration`, compresa la modifica del 7 dicembre 2026 (email di Viola Pacini).
-  Se su `main` arriva qualcosa di nuovo prima del passaggio, va portato anche qui.
+- **Dal 10 dicembre 2026 maydan.it serve il sito nuovo con il CMS** (ramo `main`; unione della PR #1, commit `f4f13e0`). Il pannello
+  (`https://maydan.it/admin/`) salva su `main`: ogni pubblicazione è un commit e una costruzione di maydan.it.
+- Si lavora su `main` in `~/Sites/maydan-cms` (la regola «Protect main» chiede una PR, ma l'amministratore e l'app «Maydan redazione»
+  possono scrivere direttamente). Il ramo `cms-integration` e la sua anteprima restano ma non servono più; `~/Sites/maydan` è la copia
+  del sito vecchio (fermo a `5057b8f`), utile solo per confronti.
+- Per tornare al sito vecchio: su GitHub annullare l'unione della PR #1 (revert) e rimettere nel worker i tre indirizzi dell'anteprima.
+- **Ancora da fare dopo la messa online**: ripubblicare il worker `maydan-cms-auth` (il file `wrangler.toml` punta già a maydan.it, commit
+  `664519f` nel suo repository locale, ma `wrangler` su questo computer è collegato a un altro account Cloudflare: serve `wrangler login`
+  con l'account di Maydan; finché non è fatto, dopo l'accesso con il link via email si arriva al pannello dell'anteprima, che comunque
+  salva su `main`); accesso al pannello su maydan.it con una pubblicazione di prova; Search Console; redattori; guida; passaggio del
+  repository all'organizzazione `RivistaMaydan` (deciso da Luigi: dopo la messa online).
 - Obiettivo di Luigi: mettere online il sito con il CMS così non deve più aggiornarlo lui. Condizioni: sito nuovo **uguale 1:1** a quello online
   (più logo animato e CMS), CMS intuitivo come quello di SeSaMO, nessun danno all'indicizzazione (Maydan è il primo risultato per «maydan»).
 - Il passaggio si fa in un momento in cui la redazione non sta scrivendo, dopo i controlli elencati sotto.
@@ -41,7 +47,7 @@ Stato aggiornato al 10 dicembre 2026.
   Le prove che mancavano (file e immagini, Homepage e Call, volume) sono state fatte il 10 dicembre: vedi «Da fare prima del passaggio».
 
 Differenze dal sito online approvate da Luigi (non correggerle):
-scritta del logo accanto al simbolo; «Accedi» e credito nel piè di pagina; call in homepage con lo stesso testo della pagina Call
+scritta del logo accanto al simbolo; «Accedi» e credito nel piè di pagina (solo «Sito creato con e-newsletter»: il nome di Luigi è stato tolto su sua richiesta); call in homepage con lo stesso testo della pagina Call
 («– terza edizione» e la riga sulla comunicazione di accettazione); gruppo «Tesoriere» vuoto nascosto (Maydan oggi non ha un tesoriere);
 email di Antonio Pacifico assente (non ha dato quella nuova); «Collaborators» nell'archivio inglese; virgolette tipografiche in «Chi siamo» inglese;
 locandine del seminario «Scrittura, editing…» grandi come le altre gallerie; corsivo nel titolo di un articolo del Vol. 1 dentro il titolo
@@ -179,7 +185,7 @@ Se qualcosa va storto: su GitHub annullare l'unione (revert della PR) riporta on
 - Il form nuovo su e-newsletter (`newsletter.maydan.it`) non è ancora adottato da Maydan, ma è già indicizzato su Google e compare primo per «newsletter maydan».
   La soluzione (interruttore «Visibile sui motori di ricerca» per newsletter) è lavoro del repository e-newsletter (`~/Sites/AWS_Newsletter`), non di questo.
   Al lancio del form nuovo qui si sostituisce il modulo MailerLite.
-- Il piè di pagina ha il credito «Sito creato con e-newsletter, un servizio di Luigi Sausa».
+- Il piè di pagina ha il credito «Sito creato con e-newsletter» (senza il nome di Luigi, tolto il 10 dicembre 2026 su sua richiesta).
 
 ## In sospeso
 
