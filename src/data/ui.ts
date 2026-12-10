@@ -11,8 +11,7 @@ export const ui = {
         },
         support: "Sostienici",
         login: "Accedi",
-        made_with: "Sito creato con",
-        service_by: "un servizio di"
+        made_with: "Sito creato con"
     },
     en: {
         nav: {
@@ -26,7 +25,6 @@ export const ui = {
         },
         support: "Support us",
         login: "Log in",
-        made_with: "Website made with",
-        service_by: "a service by"
+        made_with: "Website made with"
     },
 } as const;
