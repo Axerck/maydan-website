@@ -1,6 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
 import { tempoVolume } from "./volumi";
+import { senzaVuote } from "./voci";
 import callIt from "../data/call-e-linee-guida-it.json";
 import callEn from "../data/call-e-linee-guida-en.json";
 
@@ -21,12 +22,12 @@ interface Fm {
 type Md = { frontmatter: Fm; url?: string };
 
 const volumi = {
-	it: import.meta.glob<Md>("../pages/it/pubblicazioni/*.md", { eager: true }),
-	en: import.meta.glob<Md>("../pages/en/pubblicazioni/*.md", { eager: true }),
+	it: senzaVuote(import.meta.glob<Md>("../pages/it/pubblicazioni/*.md", { eager: true })),
+	en: senzaVuote(import.meta.glob<Md>("../pages/en/pubblicazioni/*.md", { eager: true })),
 };
 const attivita = {
-	it: import.meta.glob<Md>("../pages/it/attivita/*.md", { eager: true }),
-	en: import.meta.glob<Md>("../pages/en/attivita/*.md", { eager: true }),
+	it: senzaVuote(import.meta.glob<Md>("../pages/it/attivita/*.md", { eager: true })),
+	en: senzaVuote(import.meta.glob<Md>("../pages/en/attivita/*.md", { eager: true })),
 };
 const calls = { it: callIt, en: callEn } as Record<Lang, { active_call: { title: string; image?: string; pdf_link: string; date?: string; deadlines?: string[]; more_link?: string } }>;
 

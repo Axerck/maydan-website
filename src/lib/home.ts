@@ -3,6 +3,7 @@
 // Tipi: «volume» (vuoto = l'ultimo volume pubblicato), «attivita», «personalizzato» (tutto scritto a mano).
 
 import { piuRecentePrima } from "./volumi";
+import { senzaVuote, vuota } from "./voci";
 import team from "../data/team.json";
 
 type Lang = "it" | "en";
@@ -42,12 +43,12 @@ export interface Card {
 }
 
 const volumi = {
-	it: import.meta.glob<Md>("../pages/it/pubblicazioni/*.md", { eager: true }),
-	en: import.meta.glob<Md>("../pages/en/pubblicazioni/*.md", { eager: true }),
+	it: senzaVuote(import.meta.glob<Md>("../pages/it/pubblicazioni/*.md", { eager: true })),
+	en: senzaVuote(import.meta.glob<Md>("../pages/en/pubblicazioni/*.md", { eager: true })),
 };
 const attivita = {
-	it: import.meta.glob<Md>("../pages/it/attivita/*.md", { eager: true }),
-	en: import.meta.glob<Md>("../pages/en/attivita/*.md", { eager: true }),
+	it: senzaVuote(import.meta.glob<Md>("../pages/it/attivita/*.md", { eager: true })),
+	en: senzaVuote(import.meta.glob<Md>("../pages/en/attivita/*.md", { eager: true })),
 };
 
 const TESTI = {
@@ -56,11 +57,11 @@ const TESTI = {
 };
 
 const pagine = {
-	it: import.meta.glob("../pages/it/pagine/*.md"),
-	en: import.meta.glob("../pages/en/pagine/*.md"),
+	it: senzaVuote(import.meta.glob("../pages/it/pagine/*.md")),
+	en: senzaVuote(import.meta.glob("../pages/en/pagine/*.md")),
 };
 // Tutte le pagine inglesi (solo i nomi dei file): servono a sapere se di una pagina italiana esiste la traduzione
-const pagineEn = Object.keys(import.meta.glob("../pages/en/**/*.{astro,md}"));
+const pagineEn = Object.keys(import.meta.glob("../pages/en/**/*.{astro,md}")).filter((p) => !vuota(p));
 
 const slugOf = (path: string) => path.split("/").pop()!.replace(/\.md$/, "");
 

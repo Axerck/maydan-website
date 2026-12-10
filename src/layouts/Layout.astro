@@ -4,6 +4,7 @@ import { ui } from "../data/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { Instagram, Facebook, Heart, LogIn } from "lucide-react";
 import Logo from "../components/Logo.astro";
+import { vuota } from "../lib/voci";
 
 // Pagina d'accesso al CMS (servizio maydan-cms-auth sull'account Cloudflare di Maydan)
 const PAGINA_ACCESSO = "https://maydan-cms-auth.maydan-gestionale.workers.dev/accedi";
@@ -32,8 +33,8 @@ const t = currentLocale in ui ? ui[currentLocale as keyof typeof ui] : ui.it;
 // Helper to get localized path
 const tPath = (path: string) => getRelativeLocaleUrl(currentLocale, path);
 
-// Le pagine che esistono davvero (anche quelle con [slug]): per non mandare il cambio lingua su una pagina che non c'è
-const ROUTES = Object.keys(import.meta.glob("../pages/**/*.{astro,md}")).map((f) => {
+// Le pagine che esistono davvero (anche quelle con [slug]; non le voci senza titolo, vedi src/lib/voci.ts): per non mandare il cambio lingua su una pagina che non c'è
+const ROUTES = Object.keys(import.meta.glob("../pages/**/*.{astro,md}")).filter((f) => !vuota(f)).map((f) => {
 	const route = f.replace(/^\.\.\/pages/, "").replace(/\.(astro|md)$/, "").replace(/\/index$/, "") || "/";
 	return new RegExp("^" + route.replace(/\[[^\]]+\]/g, "[^/]+") + "/?$");
 });

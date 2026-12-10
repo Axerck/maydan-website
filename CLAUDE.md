@@ -3,7 +3,7 @@
 Luigi Sausa (proprietario del progetto, scrive in italiano) dà indicazioni precise: se ti scosti da quello che chiede, dillo.
 Rispondigli in italiano semplice. Messaggi di commit in inglese (`feat(cms): …`, `fix: …`), salvo quelli generati dal CMS.
 
-Stato aggiornato al 9 dicembre 2026.
+Stato aggiornato al 10 dicembre 2026.
 
 ## Dove siamo
 
@@ -38,7 +38,7 @@ Stato aggiornato al 9 dicembre 2026.
   - i campi facoltativi vuoti non vengono scritti nel file; titolo con virgolette, `&` e `<` esce giusto in pagina, elenco e feed;
   - la voce solo italiana non ha pagina inglese (404), la bandierina porta a `/en/`, non compare nell'elenco inglese;
   - eliminare è in due passaggi (prima «In attesa di eliminazione», poi «Elimina» definitivo); alla fine nessun file, ramo o richiesta rimasti.
-  Non provati dal vivo: caricamento di file e immagini, salvataggio di Homepage e Call, creazione di un volume (vedi «Da fare prima del passaggio»).
+  Le prove che mancavano (file e immagini, Homepage e Call, volume) sono state fatte il 10 dicembre: vedi «Da fare prima del passaggio».
 
 Differenze dal sito online approvate da Luigi (non correggerle):
 scritta del logo accanto al simbolo; «Accedi» e credito nel piè di pagina; call in homepage con lo stesso testo della pagina Call
@@ -87,6 +87,10 @@ italiano compare solo sulla pagina italiana.
   (numero, poi data, poi anno), usata da homepage, elenco «Numeri» e feed. Un riquadro che punta a un volume cancellato mostra l'ultimo.
 - **Team e comitati**: due persone con lo stesso indirizzo → vale la prima; due comitati con lo stesso anno → vale il primo; una persona citata
   in un comitato ma assente in Team non compare (avviso `[struttura]` nel registro della costruzione). Campo «Ruolo (EN)» facoltativo.
+- **Voci senza titolo** (volumi, attività, pagine in più, in una delle due lingue): per il sito non esistono. `astro.config.mjs` le
+  elenca a ogni costruzione (`vociSenzaTitolo`), toglie la pagina dal sito pubblicato e dalla sitemap e scrive un avviso `[voci]` nel
+  registro; `src/lib/voci.ts` le toglie da elenchi, homepage, feed e cambio lingua (la bandierina porta alla home dell'altra lingua).
+  In locale (`npm run dev`) la pagina vuota si vede ancora: sparisce solo nel sito costruito.
 - `output.omit_empty_optional_fields: true`: i campi facoltativi vuoti non vengono scritti nei file.
 - `astro.config.mjs` ha un piccolo plugin (`immaginiAssolute`) che aggiunge «/» alle immagini scritte a mano nel testo senza barra iniziale.
 - Campi aggiunti per restare uguali al sito online: «Titolo della sezione articoli» nei volumi (Vol. 1: «Ricerche originali»),
@@ -105,20 +109,31 @@ italiano compare solo sulla pagina italiana.
 
 Il sito e il pannello sono pronti; restano questi controlli e queste scelte.
 
-1. **Tre prove dal vivo non ancora fatte** (sull'anteprima, con voci «PROVA COLLAUDO» da cancellare subito dopo):
-   caricare un PDF e un'immagine in un'attività; salvare Homepage e Call senza cambiare nulla e controllare che il commit non tocchi altro;
-   creare la bozza di un volume e controllare che il file si chiami `vol-N.md` (il modello `slug: "vol-{{fields.numero}}"` è preso dalla
-   documentazione di Sveltia; se il nome fosse diverso il sito funziona lo stesso, cambia solo l'indirizzo della pagina).
-2. **Scelte aperte di Luigi**: togliere o no i campi «Scritta del link» dei riquadri (testi fissi «Vai al numero» / «Leggi tutto»);
-   avviso email di Cloudflare quando una costruzione fallisce (rimandato: ricordarglielo, serve proprio per i casi in cui un errore blocca il sito).
+1. **Prove dal vivo del 10 dicembre 2026** (sull'anteprima, voci «PROVA COLLAUDO» create come bozza e cancellate: nessun file, ramo o
+   richiesta rimasti, nessuna pubblicazione):
+   - volume nuovo con numero 99 → i file si chiamano `vol-99.md` nelle due lingue: il modello del nome funziona;
+   - Homepage: «Salva» resta spento se non si cambia nulla. Cambiando una parola, il pannello toglie dai due file anche i campi
+     facoltativi vuoti (`"voce": ""`, `"link": ""`, `"items": []`): il sito costruito resta identico, cambia solo la parola toccata;
+   - Call: cambia solo la riga toccata;
+   - attività con immagine e PDF: voce, immagine e PDF finiscono in **un solo commit** (nessun commit separato di caricamento);
+     un PNG di 3,3 MB e 2400 px diventa WebP di 24 KB e 2000 px; nomi senza spazi né accenti; cartelle giuste
+     (`public/img/attivita`, `public/pdf/attivita`); il PDF compare solo sulla pagina italiana, la copertina in tutte e due.
+   **Falla trovata e chiusa dal lato del sito**: «Salva» (bozza) accetta campi obbligatori vuoti. Con l'inglese attivo ma non
+   compilato nasce un file inglese con `title: ''`; un volume si salva senza copertina (`cover: ''`). A Luigi «Pubblica» ha mostrato
+   degli errori (da capire quali: se il pannello blocca davvero la pubblicazione di una voce con l'inglese vuoto non è stato provato).
+   Rimedio: **una voce senza titolo per il sito non esiste** (vedi «Com'è fatto»).
+2. **Scelte di Luigi (10 dicembre 2026)**: i campi «Scritta del link» dei riquadri **restano**; avviso email di Cloudflare sì, ma
+   verso l'organizzazione Maydan (vedi «In sospeso»).
 3. **Chiamate a GitHub e Cloudflare** (Luigi le vuole al minimo quando il sito è online). Misurato: le bozze non costruiscono nulla;
-   ogni pubblicazione è un commit e una costruzione. Da valutare `[skip ci]` nei messaggi di caricamento ed eliminazione di file
-   (`commit_messages` in `config.yml`), che nel collaudo di ottobre producevano commit separati.
+   ogni pubblicazione è un commit e una costruzione, file caricati compresi. `[skip ci]` oggi non serve per i caricamenti fatti
+   dentro una voce; resta da vedere solo chi carica o cancella file dalla sezione «File» del pannello, fuori da una voce.
 4. Redattori: Luigi li aggiunge come amministratori della newsletter `maydan` su e-newsletter. Guida per la redazione (vedi «In sospeso»).
 
 Come provare il pannello da una sessione di Claude: il browser interno non supporta il lavoro sui file locali e non ha l'accesso;
 funziona lo strumento «Control Chrome» sul Chrome di Luigi (aprire `…/admin/`, leggere e cliccare con JavaScript), se lui è già entrato.
 Dopo ogni salvataggio: `git fetch --prune origin` e guardare rami `origin/cms/…` e `git log origin/cms-integration`.
+La scheda di Chrome deve restare in primo piano: se è nascosta, finestre e salvataggi del pannello restano a metà.
+Scartare la bozza di Homepage o Call: menu ⋮ della voce → «Scarta». Attenzione: accanto a «Salva» c'è «Pubblica».
 
 ## Da fare al passaggio su maydan.it (in quest'ordine)
 
@@ -153,7 +168,8 @@ Se qualcosa va storto: su GitHub annullare l'unione (revert della PR) riporta on
 
 ## In sospeso
 
-- Avviso email di Cloudflare quando un deploy fallisce: Luigi l'ha rimandato, ricordarglielo a fine lavori sul CMS.
+- Avviso email di Cloudflare quando un deploy fallisce: Luigi ha detto sì il 10 dicembre 2026, ma deve arrivare a un indirizzo
+  dell'organizzazione Maydan, non al suo account personale (si imposta nelle notifiche dell'account Cloudflare `maydan-gestionale`).
 - Guida per la redazione, da scrivere per ultima. Deve dire: i PDF vanno compressi prima di caricarli (il CMS comprime solo le immagini, limite 24 MB);
   come si passa da italiano a inglese nella stessa voce e cosa si inserisce una volta sola; come funzionano i riquadri della home;
   quando esce un volume nuovo la home si aggiorna da sola se il riquadro «Volume» è lasciato vuoto.

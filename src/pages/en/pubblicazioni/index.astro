@@ -3,7 +3,9 @@ import Layout from "../../../layouts/Layout.astro";
 import { piuRecentePrima } from '../../../lib/volumi';
 
 // Fetch volumi markdown
-const volumes = await Astro.glob("./*.md");
+import { vuota } from "../../../lib/voci";
+// Le voci senza titolo non si elencano (src/lib/voci.ts)
+const volumes = (await Astro.glob("./*.md")).filter((v) => !vuota(v.file));
 
 // Dal più recente: stessa regola della homepage e del feed (src/lib/volumi.ts)
 const voce = (v) => ({ fm: v.frontmatter, slug: v.file.split('/').pop().replace(/\.md$/, '') });
