@@ -91,6 +91,11 @@ italiano compare solo sulla pagina italiana.
   elenca a ogni costruzione (`vociSenzaTitolo`), toglie la pagina dal sito pubblicato e dalla sitemap e scrive un avviso `[voci]` nel
   registro; `src/lib/voci.ts` le toglie da elenchi, homepage, feed e cambio lingua (la bandierina porta alla home dell'altra lingua).
   In locale (`npm run dev`) la pagina vuota si vede ancora: sparisce solo nel sito costruito.
+- **Cartelle dei file** (10 dicembre 2026, chiesto da Luigi): i file nuovi vanno in cartelle per sezione: `img/volumi`, `img/attivita`,
+  `img/call`, `img/home`, `img/loghi`, `img/comunicati`, `img/pagine`, `team`, `pdf/volumi`, `pdf/attivita`, `pdf/calls`, `pdf/comunicati`
+  (`media_folder` sul campo; in Volumi, Attività, Call, Pagine in più e Team anche sulla sezione, così nell'archivio dei file del pannello
+  compaiono come cartelle con il nome della sezione). I file caricati prima restano dove sono: non spostarli, cambierebbero indirizzo.
+  Provato dal vivo solo il caricamento dall'archivio nella cartella Volumi, non il caricamento da dentro una voce nelle cartelle nuove.
 - `output.omit_empty_optional_fields: true`: i campi facoltativi vuoti non vengono scritti nei file.
 - `astro.config.mjs` ha un piccolo plugin (`immaginiAssolute`) che aggiunge «/» alle immagini scritte a mano nel testo senza barra iniziale.
 - Campi aggiunti per restare uguali al sito online: «Titolo della sezione articoli» nei volumi (Vol. 1: «Ricerche originali»),
@@ -126,10 +131,10 @@ Il sito e il pannello sono pronti; restano questi controlli e queste scelte.
    verso l'organizzazione Maydan: fatto (vedi «In sospeso»).
 3. **Chiamate a GitHub e Cloudflare** (Luigi le vuole al minimo quando il sito è online). Misurato: le bozze non costruiscono nulla;
    ogni pubblicazione è un commit e una costruzione, file caricati dentro la voce compresi (stesso commit).
-   Provato il 10 dicembre: caricare o cancellare un file dall'**archivio dei file** del pannello (icona delle foto, fuori da una voce)
-   fa subito un commit diretto su `cms-integration` («Carica …» / «Elimina …», `uploadMedia` e `deleteMedia` in `commit_messages`)
-   e una costruzione ciascuno. Con `[skip ci]` in quei due messaggi Cloudflare li salterebbe (il file va online alla prima
-   pubblicazione vera): **da decidere con Luigi**, non ancora messo.
+   Caricare o cancellare un file dall'**archivio dei file** del pannello (icona delle foto, fuori da una voce) fa un commit diretto
+   su `cms-integration`: dal 10 dicembre quei due messaggi (`uploadMedia`, `deleteMedia`) iniziano con `[skip ci]` e Cloudflare
+   non costruisce (provato: nessun controllo Cloudflare sui due commit). Il file va online alla prima pubblicazione vera.
+   **Attenzione**: Cloudflare salta la costruzione anche se `[skip ci]` compare nel testo di un nostro commit: non scriverlo nei messaggi.
 4. Redattori: Luigi li aggiunge come amministratori della newsletter `maydan` su e-newsletter. Guida per la redazione (vedi «In sospeso»).
 
 Come provare il pannello da una sessione di Claude: il browser interno non supporta il lavoro sui file locali e non ha l'accesso;
