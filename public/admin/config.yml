@@ -1,7 +1,7 @@
 backend:
   name: github
   repo: Axerck/maydan-website
-  branch: cms-integration
+  branch: main
   base_url: https://maydan-cms-auth.maydan-gestionale.workers.dev
   # Il CMS parla con GitHub passando dal worker: serve all'accesso con link per chi non ha
   # un account GitHub (il worker scambia la sessione con un token della GitHub App «Maydan
