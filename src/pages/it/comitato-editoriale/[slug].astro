@@ -1,5 +1,6 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
+import { ruoloDi } from "../../../lib/comitati";
 
 export async function getStaticPaths() {
   const teamMembers = (await import("../../../data/team.json")).default.members;
@@ -21,16 +22,22 @@ export async function getStaticPaths() {
 }
 
 const { member } = Astro.props;
+
+// Il ruolo arriva dai comitati (src/lib/comitati.ts): quello di oggi, o l'ultimo con gli anni per chi è uscito.
+// «Titolo particolare» nella scheda del Team è facoltativo (es. «Fondatore») e si aggiunge davanti.
+const ruolo = ruoloDi(member.slug, "it");
+const righeRuolo = [member.role, ruolo?.testo].filter(Boolean);
+const perGoogle = righeRuolo.length > 0 ? `${righeRuolo.join(", ")}, rivista Maydan` : "rivista Maydan";
 ---
 
 <Layout
   title={`${member.name} | Rivista Maydan`}
-  description={`Profilo di ${member.name}, ${member.role} della rivista Maydan.`}
+  description={`Profilo di ${member.name}: ${perGoogle}.`}
 >
   <div class="member-profile">
     <h1>{member.name}</h1>
 
-    <p class="member-role"><strong>{member.role}</strong></p>
+    {righeRuolo.length > 0 && <p class="member-role"><strong>{righeRuolo.join(" · ")}</strong></p>}
     <p class="member-affiliation"><em>{member.affiliation}</em></p>
 
     <hr />

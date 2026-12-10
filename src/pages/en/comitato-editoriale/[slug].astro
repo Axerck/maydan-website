@@ -1,5 +1,6 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
+import { ruoloDi } from "../../../lib/comitati";
 
 export async function getStaticPaths() {
   const teamMembers = (await import("../../../data/team.json")).default.members;
@@ -22,35 +23,23 @@ export async function getStaticPaths() {
 
 const { member } = Astro.props;
 
-// Mapping role for display if needed, though structure.ts handles the main grouping.
-// For individual profile, we can display the existing Italian role or map it again.
-// Let's use the translation map again for consistency.
-const roleTranslations: Record<string, string> = {
-  "Direttore responsabile": "Editor-in-Chief",
-  "Direttrice responsabile": "Editor-in-Chief",
-  Vicedirettrice: "Deputy Editor",
-  Vicedirettore: "Deputy Editor",
-  Caporedattrice: "Managing Editor",
-  Redazione: "Editorial Board",
-  Tesoriere: "Treasurer",
-  Tirocinanti: "Interns",
-  Collaboratori: "Collaborators",
-  Collaboratrici: "Collaborators",
-  Archivio: "Archive",
-};
-
-// «Ruolo (EN)» scritto nel CMS, altrimenti la traduzione dei ruoli noti, altrimenti il ruolo in italiano
-const displayRole = member.role_en || roleTranslations[member.role] || member.role;
+// Il ruolo arriva dai comitati (src/lib/comitati.ts): quello di oggi, o l'ultimo con gli anni per chi è uscito.
+// «Titolo particolare» nella scheda del Team è facoltativo e si aggiunge davanti: in inglese vale «Titolo particolare (EN)»,
+// altrimenti quello italiano.
+const ruolo = ruoloDi(member.slug, "en");
+const titoloParticolare = member.role_en || member.role;
+const righeRuolo = [titoloParticolare, ruolo?.testo].filter(Boolean);
+const perGoogle = righeRuolo.length > 0 ? `${righeRuolo.join(", ")}, Maydan journal` : "Maydan journal";
 ---
 
 <Layout
   title={`${member.name} | Maydan Journal`}
-  description={`Profile of ${member.name}, ${displayRole} of the Maydan journal.`}
+  description={`Profile of ${member.name}: ${perGoogle}.`}
 >
   <div class="member-profile">
     <h1>{member.name}</h1>
 
-    <p class="member-role"><strong>{displayRole}</strong></p>
+    {righeRuolo.length > 0 && <p class="member-role"><strong>{righeRuolo.join(" · ")}</strong></p>}
     <p class="member-affiliation">
       <em>{member.affiliation_en || member.affiliation}</em>
     </p>

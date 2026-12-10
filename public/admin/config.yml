@@ -513,12 +513,12 @@ collections:
           - label: "Membri"
             name: "members"
             widget: "list"
-            summary: "{{name}} — {{role}} ({{affiliation}})"
+            summary: "{{name}} ({{affiliation}})"
             fields:
               - {label: "Nome", name: "name", widget: "string"}
               - {label: "Indirizzo della pagina", name: "slug", widget: "string", pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Solo lettere minuscole, numeri e trattini (es. mario-rossi)"], hint: "Diventa l'indirizzo della pagina: deve essere unico (due persone con lo stesso indirizzo: sul sito compare solo la prima). Niente spazi, solo trattini. Non cambiarlo dopo la creazione: la persona sparirebbe dai comitati in «Struttura redazione» e il vecchio indirizzo smetterebbe di funzionare."}
-              - {label: "Ruolo principale / Titolo", name: "role", widget: "string", hint: "Ruolo identitario in Maydan (es. fondatore, direttore emerito). Per il ruolo operativo attuale o storico, vedi la sezione 'Struttura redazione'."}
-              - {label: "Ruolo (EN)", name: "role_en", widget: "string", required: false, hint: "Il ruolo sul profilo inglese, es. «Editor». Se vuoto: i ruoli già noti (Redazione, Direttore responsabile…) si traducono da soli, gli altri restano in italiano."}
+              - {label: "Titolo particolare (facoltativo)", name: "role", widget: "string", required: false, hint: "Di solito va lasciato vuoto: il ruolo sulla pagina personale arriva da solo da «Struttura redazione» (quello di oggi, o l’ultimo con gli anni per chi è uscito). Scrivi qui solo un titolo in più, es. «Fondatore»: comparirà davanti al ruolo."}
+              - {label: "Titolo particolare (EN)", name: "role_en", widget: "string", required: false, hint: "La traduzione inglese del titolo particolare, se c’è. Se vuoto, sul profilo inglese compare quello italiano."}
               - {label: "Affiliazione", name: "affiliation", widget: "string", required: false}
               - {label: "Affiliazione (EN)", name: "affiliation_en", widget: "string", required: false}
               - {label: "Bio (IT)", name: "bio", widget: "text", required: false}

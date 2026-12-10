@@ -1,7 +1,7 @@
 export interface TeamMember {
   name: string;
   slug: string;
-  role: string;
+  role?: string; // titolo particolare, facoltativo: il ruolo vero arriva dai comitati (src/lib/comitati.ts)
   affiliation: string;
   affiliation_en?: string;
   bio?: string;
