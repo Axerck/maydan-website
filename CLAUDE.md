@@ -145,6 +145,12 @@ Scartare la bozza di Homepage o Call: menu ⋮ della voce → «Scarta». Attenz
 
 ## Da fare al passaggio su maydan.it (in quest'ordine)
 
+Controlli rifatti il 10 dicembre 2026 sul ramo com'è oggi: confronto dei testi (16 differenze, quelle approvate), lingue, `robots.txt`,
+sitemap (113 pagine, le 10 mancanti hanno il redirect 301), titoli/descrizioni/canonical/lingua identici sulle 114 pagine comuni.
+Unica differenza di testata: `/it/comunicato/` non dichiara più la versione inglese `/en/comunicato/`, che non esiste (online è un errore).
+L'unione con `main` non ha conflitti; l'email di Viola Pacini è la stessa online, su `main` e qui.
+Il repository passerà all'organizzazione `RivistaMaydan` **dopo** la messa online (deciso da Luigi).
+
 Prima: avvisare la redazione di non usare il pannello durante il passaggio; controllare che non ci siano bozze aperte (`git branch -r | grep cms/`).
 
 1. Portare su `cms-integration` eventuali novità di `main` (`git log origin/cms-integration..origin/main`).
@@ -152,8 +158,9 @@ Prima: avvisare la redazione di non usare il pannello durante il passaggio; cont
    (devono restare solo le differenze approvate), `node scripts/controlla-lingue.cjs`, e a mano: `dist/sitemap-0.xml`, `robots.txt`,
    `public/_redirects`, canonical e hreflang di due o tre pagine.
 3. In `config.yml` il `branch` del backend diventa `main` (nello stesso commit che si unisce).
-4. Regola GitHub «Protect main» (richiede una PR approvata): togliere la regola sulle PR o mettere la GitHub App «Maydan redazione» tra le
-   eccezioni, altrimenti il CMS non può salvare. «Proteggi la storia del sito» (niente cancellazioni né force-push) resta.
+4. Regola GitHub «Protect main»: **fatto il 10 dicembre 2026**. L'app «Maydan redazione» è tra le eccezioni (bypass «Always allow»), così
+   il pannello può pubblicare su `main` senza richiesta approvata; deciso da Luigi. «Proteggi la storia del sito» (niente cancellazioni
+   né force-push) non ha eccezioni e vale anche per l'app.
 5. Unire `cms-integration` in `main` (PR #1 su GitHub): Cloudflare pubblica maydan.it. Su `/` c'è già una regola del dominio verso `/it/`.
 6. In `~/Sites/maydan-cms-auth/wrangler.toml` cambiare `PANNELLO_REDAZIONE`, `LOGO_URL`, `SITO_URL` verso https://maydan.it/… e ripubblicare il worker.
    In `src/layouts/Layout.astro` `PAGINA_ACCESSO` resta l'indirizzo del worker.
