@@ -106,6 +106,9 @@ italiano compare solo sulla pagina italiana.
   alla pagina inglese se esiste, altrimenti a quella italiana: mai a un 404.
 - **Volumi**: campo «Numero del volume» (decide il nome del file `vol-N` e l'ordine); una sola regola per l'ordine in `src/lib/volumi.ts`
   (numero, poi data, poi anno), usata da homepage, elenco «Numeri» e feed. Un riquadro che punta a un volume cancellato mostra l'ultimo.
+- **Ruolo sulle pagine personali** (10 dicembre 2026, deciso da Luigi): non è più scritto a mano nel Team (restava indietro: 17 schede su
+  27 erano sbagliate). `ruoloDi()` in `src/lib/comitati.ts` lo prende dal comitato più recente in cui la persona compare: il gruppo di
+  oggi, o l'ultimo con gli anni per chi è uscito. Il campo `role` del Team è ora «Titolo particolare», facoltativo, mostrato davanti.
 - **Team e comitati**: due persone con lo stesso indirizzo → vale la prima; due comitati con lo stesso anno → vale il primo; una persona citata
   in un comitato ma assente in Team non compare (avviso `[struttura]` nel registro della costruzione). Campo «Ruolo (EN)» facoltativo.
 - **Voci senza titolo** (volumi, attività, pagine in più, in una delle due lingue): per il sito non esistono. `astro.config.mjs` le

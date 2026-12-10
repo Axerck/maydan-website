@@ -142,11 +142,17 @@ La **call in cima alla homepage** non si modifica qui: arriva da «Call e linee 
 
 ## 10. Team e comitati
 
-- **Team**: aggiungi la persona con nome, ruolo, affiliazione, biografia (italiano e inglese), foto, email.
-  L'«Indirizzo della pagina» diventa l'indirizzo del profilo (per esempio `nome-cognome`): deve essere unico e non va
-  cambiato dopo.
-- **Struttura redazione**: qui si dice chi sta in quale gruppo, anno per anno. Il comitato con l'anno più recente è
-  quello attuale; gli altri finiscono in «Redazioni precedenti». Una persona va **prima aggiunta in Team**, poi scelta qui.
+- **Team** è l'anagrafica: una scheda per persona, con nome, affiliazione, biografia (italiano e inglese), foto, email.
+  Una persona c'è una volta sola, anche se è in redazione da anni. L'«Indirizzo della pagina» diventa l'indirizzo del
+  profilo (per esempio `nome-cognome`): deve essere unico e non va cambiato dopo.
+- **Struttura redazione** dice chi fa cosa, anno per anno: un comitato per ogni anno, diviso in gruppi (Direttrice
+  responsabile, Redazione, Collaboratori…). Una persona va **prima aggiunta in Team**, poi scelta in un gruppo.
+  Il comitato con l'anno più recente è quello attuale; gli altri finiscono in «Redazioni precedenti».
+- **Il ruolo sulla pagina personale arriva da solo** da «Struttura redazione»: il gruppo di quest'anno, oppure, per chi è
+  uscito, l'ultimo con gli anni (per esempio «Redazione (2021–2023)»). Nella scheda del Team il campo
+  «Titolo particolare» va lasciato vuoto, salvo voler aggiungere un titolo in più (per esempio «Fondatore»).
+- **Anno nuovo**: in «Struttura redazione» duplica il comitato dell'anno scorso, cambia l'anno nella copia e sistema i
+  gruppi. Ogni comitato deve avere un anno diverso. Un gruppo senza persone non viene mostrato.
 - **Comitato scientifico**: un elenco semplice di nomi, affiliazioni e link.
 
 ## 11. Cancellare
