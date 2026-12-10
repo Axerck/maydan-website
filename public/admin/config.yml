@@ -1,0 +1,613 @@
+backend:
+  name: github
+  repo: Axerck/maydan-website
+  branch: main
+  base_url: https://maydan-cms-auth.maydan-gestionale.workers.dev
+  # Il CMS parla con GitHub passando dal worker: serve all'accesso con link per chi non ha
+  # un account GitHub (il worker scambia la sessione con un token della GitHub App «Maydan
+  # redazione»). Per chi entra con GitHub il worker inoltra e basta.
+  # ATTENZIONE: da unire SOLO dopo aver pubblicato su maydan-gestionale la versione del worker
+  # che ha /gh/ (codice comune con sesamo-auth): prima, il CMS si bloccherebbe per tutti.
+  api_root: https://maydan-cms-auth.maydan-gestionale.workers.dev/gh/api/v3
+  # Alla pubblicazione di una bozza, tutti i suoi salvataggi diventano un solo commit.
+  squash_merges: true
+  # Il nome di chi ha fatto la modifica nel messaggio di ogni salvataggio su GitHub.
+  commit_messages:
+    create: "Crea {{collection}} «{{slug}}» ({{author-name}})"
+    update: "Modifica {{collection}} «{{slug}}» ({{author-name}})"
+    delete: "Elimina {{collection}} «{{slug}}» ({{author-name}})"
+    # [skip ci] = Cloudflare non ricostruisce il sito per questi commit. Riguarda solo i file caricati o cancellati
+    # dall'archivio dei file (fuori da una voce): vanno online alla prima pubblicazione vera. I file caricati dentro
+    # una voce viaggiano nel commit della voce e non passano da qui.
+    uploadMedia: "[skip ci] Carica {{path}} ({{author-name}})"
+    deleteMedia: "[skip ci] Elimina {{path}} ({{author-name}})"
+
+# Sviluppo locale: aprire /admin/index.html in un browser Chromium e cliccare
+# "Work with Local Repository". Sveltia usa la File System Access API per
+# scrivere direttamente sui file locali — niente proxy server.
+
+# Bozze: «Salva» tiene il lavoro come bozza (su GitHub, non ancora sul sito) e si può
+# riprendere quando si vuole; «Salva e pubblica» lo mette online. Nessuna revisione.
+# I campi facoltativi lasciati vuoti non vengono scritti nei file (niente date o link vuoti).
+output:
+  omit_empty_optional_fields: true
+
+publish_mode:
+  type: editorial_workflow
+  stages: [draft]
+  direct_publish: true
+
+# Logo animato della schermata d'accesso (generato da src/pages/admin/logo.svg.ts con i colori della sezione «Logo»)
+logo:
+  src: /admin/logo.svg
+
+# Cartella comune. Quasi ogni campo immagine o file ha però la sua cartella (media_folder sul campo), per tenere
+# in ordine i file nuovi: img/volumi, img/attivita, img/call, img/home, img/loghi, img/comunicati, img/pagine, team,
+# pdf/volumi, pdf/attivita, pdf/calls, pdf/comunicati. I file caricati prima restano dove sono (i loro indirizzi non cambiano).
+media_folder: "public/img"
+public_folder: "/img"
+
+# File caricati: le foto diventano WebP al massimo di 2000 px (pesano molto meno),
+# i nomi senza spazi né accenti, e niente oltre i 24 MB (Cloudflare non pubblica file oltre i 25 MB).
+media_libraries:
+  default:
+    config:
+      max_file_size: 24000000
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 82
+          width: 2000
+          height: 2000
+
+slug:
+  encoding: "ascii"
+  clean_accents: true
+  sanitize_replacement: "-"
+
+
+# Due lingue nella stessa voce: i file restano separati (src/pages/it/… e src/pages/en/…,
+# src/data/…-it.json e …-en.json), ma nel pannello si modificano insieme. Per ogni campo:
+# i18n: true = un testo per lingua; i18n: duplicate = stesso valore nelle due lingue (si inserisce una volta).
+i18n:
+  structure: multiple_folders
+  locales: [it, en]
+  default_locale: it
+
+collections:
+  # ---------------- Contenuti ----------------
+  - name: "volumi"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/volumi"
+    public_folder: "/img/volumi"
+    label: "Volumi"
+    label_singular: "Volume"
+    i18n: { initial_locales: "all" }
+    icon: "menu_book"
+    description: "I numeri della rivista. Se in Homepage → Riquadri il volume è lasciato vuoto, quando pubblichi un volume nuovo la homepage si aggiorna da sola. Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
+    summary: "{{title}} ({{year}})"
+    sortable_fields: { fields: ["year", "title"], default: { field: "year", direction: "descending" } }
+    folder: "src/pages/{{locale}}/pubblicazioni"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    slug: "vol-{{fields.numero}}"
+    fields:
+      - {label: "Layout", name: "layout", widget: "hidden", i18n: "duplicate", default: "../../../layouts/VolumeLayout.astro"}
+      - {label: "Titolo", name: "title", widget: "string", i18n: true}
+      - {label: "Numero del volume", name: "numero", widget: "number", value_type: "int", min: 1, i18n: "duplicate", hint: "Solo il numero, es. 6. Decide l’indirizzo della pagina (/it/pubblicazioni/vol-6) e qual è l’ultimo volume in homepage, nell’elenco «Numeri» e nel feed."}
+      - {label: "Anno", name: "year", widget: "string", i18n: "duplicate", pattern: ["^\\d{4}$", "Anno a 4 cifre (es. 2026)"]}
+      - {label: "Data di uscita", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Facoltativa. Serve al feed RSS (e quindi alla newsletter) per mettere il volume nell'ordine giusto."}
+      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", media_folder: "/public/img/volumi", public_folder: "/img/volumi"}
+      - {label: "Descrizione", name: "description", widget: "text", i18n: true, hint: "Una o due frasi. Compaiono sotto il titolo del volume, su Google, nel feed RSS e nel riquadro della homepage."}
+      - {label: "PDF volume completo", name: "pdf_full_link", widget: "file", i18n: "duplicate", required: false, hint: "Compare in cima all’indice come «Scarica il volume completo».", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - label: "Versione per la homepage (facoltativa)"
+        name: "homepage"
+        widget: "object"
+        i18n: true
+        required: false
+        collapsed: true
+        hint: "Serve solo quando questo volume compare nel riquadro della homepage. Lasciando tutto vuoto, il riquadro usa titolo, copertina e descrizione del volume."
+        fields:
+          - {label: "Titolo nel riquadro", name: "titolo", widget: "string", i18n: true, required: false}
+          - {label: "Immagine nel riquadro", name: "immagine", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/volumi", public_folder: "/img/volumi"}
+          - {label: "Descrizione dell’immagine", name: "alt", widget: "string", i18n: true, required: false}
+          - {label: "Testo nel riquadro", name: "descrizione", widget: "text", i18n: true, required: false}
+      - label: "Prefazione"
+        label_singular: "prefazione"
+        name: "prefazione"
+        widget: "list"
+        i18n: "duplicate"
+        required: false
+        fields:
+          - {label: "Titolo (opzionale)", name: "titolo", widget: "string", i18n: true, required: false}
+          - {label: "Autore", name: "autore", widget: "string", i18n: true}
+          - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - label: "Editoriale"
+        label_singular: "editoriale"
+        name: "editoriale"
+        widget: "list"
+        i18n: "duplicate"
+        required: false
+        fields:
+          - {label: "Titolo (opzionale)", name: "titolo", widget: "string", i18n: true, required: false}
+          - {label: "Autore", name: "autore", widget: "string", i18n: true}
+          - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - {label: "Titolo della sezione articoli", name: "titolo_articoli", widget: "string", i18n: true, required: false, hint: "Facoltativo. Se vuoto, la sezione si chiama «Articoli». Nel Vol. 1 è «Ricerche originali»."}
+      - label: "Articoli"
+        label_singular: "articolo"
+        name: "articoli"
+        widget: "list"
+        i18n: "duplicate"
+        required: false
+        fields:
+          - {label: "Titolo", name: "titolo", widget: "string", i18n: true, hint: "Per il corsivo scrivi *così*, tra asterischi."}
+          - {label: "Autore", name: "autore", widget: "string", i18n: true}
+          - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - label: "Working Papers"
+        label_singular: "working paper"
+        name: "working_paper"
+        widget: "list"
+        i18n: "duplicate"
+        required: false
+        fields:
+          - {label: "Titolo", name: "titolo", widget: "string", i18n: true}
+          - {label: "Autore", name: "autore", widget: "string", i18n: true}
+          - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - label: "Varia"
+        label_singular: "contributo"
+        name: "varia"
+        widget: "list"
+        i18n: "duplicate"
+        required: false
+        fields:
+          - {label: "Titolo", name: "titolo", widget: "string", i18n: true}
+          - {label: "Autore", name: "autore", widget: "string", i18n: true}
+          - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+      - label: "Recensioni"
+        label_singular: "recensione"
+        name: "recensioni"
+        widget: "list"
+        i18n: "duplicate"
+        required: false
+        fields:
+          - {label: "Titolo", name: "titolo", widget: "string", i18n: true}
+          - {label: "Autore", name: "autore", widget: "string", i18n: true}
+          - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
+
+  - name: "attivita"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/attivita"
+    public_folder: "/img/attivita"
+    label: "Attività"
+    label_singular: "Attività"
+    i18n: { initial_locales: "all" }
+    icon: "event"
+    description: "Eventi, seminari, call e iniziative. Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
+    sortable_fields: { fields: ["date", "title"], default: { field: "date", direction: "descending" } }
+    folder: "src/pages/{{locale}}/attivita"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    fields:
+      - {label: "Layout", name: "layout", widget: "hidden", i18n: "duplicate", default: "../../../layouts/ActivityLayout.astro"}
+      - {label: "Titolo", name: "title", widget: "string", i18n: true}
+      - {label: "Data", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false}
+      - {label: "Descrizione", name: "description", widget: "text", i18n: true, hint: "Una o due frasi di riassunto: le usano Google, il feed RSS (e la newsletter) e i riquadri della homepage."}
+      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/attivita", public_folder: "/img/attivita", hint: "L’immagine dell’attività: nell’elenco delle attività, in cima alla pagina e nelle anteprime quando il link viene condiviso."}
+      - {label: "Nascondi copertina nella pagina", name: "hide_cover", widget: "boolean", i18n: true, required: false, default: false, hint: "Accendilo se la copertina non deve comparire in cima alla pagina (resta nell’elenco delle attività e nelle anteprime). Vale per la lingua che stai modificando: accendilo anche in inglese, se serve."}
+      - label: "PDF allegati"
+        name: "pdf_attachments"
+        widget: "list"
+        i18n: true
+        required: false
+        fields:
+          - {label: "Titolo", name: "titolo", widget: "string", i18n: true}
+          - {label: "File PDF", name: "url", widget: "file", i18n: true, media_folder: "/public/pdf/attivita", public_folder: "/pdf/attivita", hint: "Comprimi il PDF prima di caricarlo (massimo 24 MB)."}
+          - {label: "Descrizione", name: "descrizione", widget: "string", i18n: true, required: false}
+          - {label: "Testo del pulsante", name: "etichetta", widget: "string", i18n: true, required: false, hint: "Facoltativo. Se vuoto, il pulsante dice «Scarica (PDF)». Esempio: «Scarica il programma (PDF)»."}
+      - label: "Galleria immagini"
+        name: "image_gallery"
+        widget: "list"
+        i18n: true
+        required: false
+        fields:
+          - {label: "Titolo (opzionale)", name: "titolo", widget: "string", i18n: true, required: false}
+          - {label: "Immagine", name: "url", widget: "image", i18n: true, media_folder: "/public/img/attivita", public_folder: "/img/attivita"}
+          - {label: "Descrizione dell’immagine", name: "alt", widget: "string", i18n: true, required: false, hint: "Per chi non vede l’immagine e per Google."}
+      - label: "Link in evidenza (facoltativo)"
+        hint: "Un link messo in risalto in cima e in fondo alla pagina, es. «Compila il questionario»."
+        name: "cta_link"
+        widget: "object"
+        i18n: true
+        required: false
+        fields:
+          - {label: "Indirizzo del link", name: "url", widget: "string", i18n: "duplicate"}
+          - {label: "Scritta del link", name: "label", widget: "string", i18n: true}
+      - {label: "Contenuto", name: "body", widget: "markdown", i18n: true}
+
+  - divider: true
+
+  # ---------------- Pagine ----------------
+  - name: "homepage"
+    label: "Homepage"
+    i18n: true
+    icon: "home"
+    description: "La regia della homepage: quali contenuti mostrare nei riquadri, l’elenco delle attività, i loghi delle collaborazioni. La call in cima arriva da «Call e linee guida». Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
+    files:
+      - label: "Contenuto della homepage"
+        name: "homepage"
+        file: "src/data/homepage-{{locale}}.json"
+        i18n: true
+        fields:
+          - name: "riquadri"
+            label: "Riquadri (ultimo numero e in evidenza)"
+            label_singular: "riquadro"
+            widget: "list"
+            i18n: "duplicate"
+            typeKey: "tipo"
+            hint: "I riquadri sotto la call. «Aggiungi» → scegli il tipo → cerca il contenuto per titolo: titolo, immagine e testo arrivano da soli dalla pagina scelta. Trascina per riordinare. Consiglio: 2 riquadri."
+            types:
+              - name: "volume"
+                label: "Volume"
+                widget: "object"
+                summary: "Volume: {{fields.voce}}"
+                fields:
+                  - {label: "Quale volume? (vuoto = sempre l’ultimo)", name: "voce", widget: "relation", i18n: "duplicate", collection: "volumi", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "year"], required: false, hint: "Lascia vuoto per mostrare sempre l’ultimo volume pubblicato: quando esce un volume nuovo la homepage si aggiorna da sola. Per un titolo o un testo su misura apri il volume e compila «Versione per la homepage»."}
+                  - {label: "Scritta del link", name: "etichetta", widget: "string", i18n: true, required: false, hint: "Facoltativa. Se vuota: «Vai al numero»."}
+              - name: "attivita"
+                label: "Attività"
+                widget: "object"
+                summary: "Attività: {{fields.voce}}"
+                fields:
+                  - {label: "Quale attività?", name: "voce", widget: "relation", i18n: "duplicate", collection: "attivita", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title"], hint: "Il riquadro usa titolo, copertina e descrizione dell’attività."}
+                  - {label: "Scritta del link", name: "etichetta", widget: "string", i18n: true, required: false, hint: "Facoltativa. Se vuota: «Leggi tutto»."}
+              - name: "personalizzato"
+                label: "Personalizzato (scritto a mano)"
+                widget: "object"
+                summary: "{{fields.title}}"
+                fields:
+                  - {label: "Titolo", name: "title", widget: "string", i18n: true}
+                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/home", public_folder: "/img/home"}
+                  - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true, required: false, hint: "Per chi non vede l’immagine e per Google."}
+                  - {label: "Testo", name: "description", widget: "text", i18n: true, required: false}
+                  - {label: "Indirizzo del link", name: "link", widget: "string", i18n: "duplicate", required: false, hint: "Scrivi l’indirizzo italiano, es. /it/comunicato (oppure un indirizzo completo https://…). Chi legge il sito in inglese viene portato da solo alla pagina inglese, se esiste."}
+                  - {label: "Scritta del link", name: "link_label", widget: "string", i18n: true, required: false}
+          - label: "Riquadro attività"
+            name: "activities_card"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo", name: "title", widget: "string", i18n: true}
+              - label: "Voci in elenco"
+                name: "items"
+                widget: "list"
+                i18n: "duplicate"
+                required: false
+                fields:
+                  - {label: "Testo", name: "label", widget: "string", i18n: true}
+                  - {label: "Link all'attività", name: "link", widget: "relation", i18n: "duplicate", collection: "attivita", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "date"], required: false, hint: "Scegli un'attività dalla sezione «Attività». Lascia vuoto se vuoi solo testo non cliccabile."}
+              - {label: "Link principale", name: "main_link", widget: "string", i18n: true}
+              - {label: "Scritta del link principale", name: "main_link_label", widget: "string", i18n: true}
+              - label: "Sezione 'Altro' (opzionale)"
+                name: "altro_section"
+                widget: "object"
+                i18n: true
+                required: false
+                collapsed: true
+                hint: "Sotto la lista delle attività, una sezione opzionale per promuovere pagine in più create in «Pagine»."
+                fields:
+                  - {label: "Titolo sezione", name: "title", widget: "string", i18n: true, default: "Altro"}
+                  - label: "Voci"
+                    name: "items"
+                    widget: "list"
+                    i18n: "duplicate"
+                    required: false
+                    fields:
+                      - {label: "Testo", name: "label", widget: "string", i18n: true}
+                      - {label: "Link alla pagina", name: "link", widget: "relation", i18n: "duplicate", collection: "pagine", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title"], required: false}
+          - label: "Collaborazioni"
+            name: "collaborations"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo sezione", name: "title", widget: "string", i18n: true}
+              - label: "Loghi"
+                name: "logos"
+                widget: "list"
+                i18n: "duplicate"
+                required: false
+                fields:
+                  - {label: "Nome", name: "name", widget: "string", i18n: true}
+                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", media_folder: "/public/img/loghi", public_folder: "/img/loghi"}
+                  - {label: "URL", name: "url", widget: "string", i18n: "duplicate"}
+
+  - name: "call-e-linee-guida"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/call"
+    public_folder: "/img/call"
+    label: "Call e linee guida"
+    i18n: true
+    icon: "campaign"
+    description: "La call in corso (che compare anche in cima alla homepage), le linee guida per gli autori e le call passate. Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
+    files:
+      - label: "Contenuto della pagina call e linee guida"
+        name: "call-e-linee-guida"
+        file: "src/data/call-e-linee-guida-{{locale}}.json"
+        i18n: true
+        fields:
+          - label: "Call attiva"
+            name: "active_call"
+            widget: "object"
+            i18n: true
+            hint: "La call attualmente in corso, nella sezione 'Ultime Call for Papers' di questa pagina e nel feed RSS. È anche il riquadro in cima alla homepage: si aggiorna da qui."
+            fields:
+              - {label: "Titolo sezione", name: "section_title", widget: "string", i18n: true, default: "Ultime Call for Papers"}
+              - {label: "Titolo call", name: "title", widget: "string", i18n: true}
+              - {label: "Data di pubblicazione", name: "date", widget: "datetime", i18n: "duplicate", date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Il giorno in cui la call esce. Serve al feed RSS: cambiala a ogni call nuova."}
+              - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", media_folder: "/public/img/call", public_folder: "/img/call"}
+              - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true}
+              - {label: "Link al PDF", name: "pdf_link", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/calls", public_folder: "/pdf/calls"}
+              - {label: "Link «Leggi tutto» (opzionale)", name: "more_link", widget: "relation", i18n: "duplicate", collection: "attivita", search_fields: ["title"], value_field: "{{slug}}", display_fields: ["title", "date"], required: false, hint: "Un'attività con tutti i dettagli. Lascia vuoto per non mostrare il link."}
+              - {label: "Etichetta «Leggi tutto»", name: "more_label", widget: "string", i18n: true, required: false, default: "Leggi tutto"}
+              - label: "Scadenze"
+                name: "deadlines"
+                widget: "list"
+                i18n: true
+                required: false
+                hint: "Una riga per voce. Per il grassetto usa **testo**, es. '**Scadenza per abstract:** 17/12/2025'. Le stesse righe compaiono nel riquadro in cima alla homepage."
+                field: { label: "Scadenza", name: "deadline", widget: "string", i18n: true }
+          - label: "Linee guida per gli autori"
+            name: "linee_guida"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo sezione", name: "section_title", widget: "string", i18n: true, default: "Linee Guida per gli Autori"}
+              - label: "Documenti"
+                name: "documents"
+                widget: "list"
+                i18n: "duplicate"
+                required: false
+                fields:
+                  - {label: "Testo", name: "label", widget: "string", i18n: true}
+                  - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/calls", public_folder: "/pdf/calls"}
+          - label: "Call passate"
+            name: "past_calls"
+            widget: "object"
+            i18n: true
+            hint: "Quando esce una nuova call, sposta qui la vecchia: clicca '+' nella lista, copia titolo/immagine/PDF della call attiva precedente, poi aggiorna la call attiva sopra."
+            fields:
+              - {label: "Titolo sezione", name: "section_title", widget: "string", i18n: true, default: "Call for Papers Passate"}
+              - label: "Call passate (riquadri)"
+                name: "items"
+                widget: "list"
+                i18n: "duplicate"
+                required: false
+                summary: "{{title}}"
+                fields:
+                  - {label: "Titolo", name: "title", widget: "string", i18n: true}
+                  - {label: "Immagine", name: "image", widget: "image", i18n: "duplicate", media_folder: "/public/img/call", public_folder: "/img/call"}
+                  - {label: "Descrizione dell’immagine", name: "image_alt", widget: "string", i18n: true}
+                  - {label: "Link al PDF", name: "pdf_link", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/calls", public_folder: "/pdf/calls"}
+
+  - name: "pagine-sito"
+    label: "Pagine del sito"
+    i18n: true
+    icon: "article"
+    description: "I testi delle pagine fisse: Chi siamo, Contatti, Comunicato."
+    files:
+      - label: "Chi siamo"
+        name: "chi-siamo"
+        file: "src/data/pagine/chi-siamo-{{locale}}.md"
+        i18n: true
+        fields:
+          - {label: "Titolo della scheda del browser", name: "title", widget: "string", i18n: true, hint: "Compare nella scheda del browser e su Google."}
+          - {label: "Descrizione per Google", name: "description", widget: "text", i18n: true}
+          - {label: "Testo", name: "body", widget: "markdown", i18n: true}
+      - label: "Contatti"
+        name: "contatti"
+        file: "src/data/contatti-{{locale}}.json"
+        i18n: true
+        fields:
+          - {label: "Titolo della scheda del browser", name: "seo_title", widget: "string", i18n: true}
+          - {label: "Descrizione per Google", name: "seo_description", widget: "text", i18n: true}
+          - label: "Riquadro proposte e contributi"
+            name: "submissions"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo", name: "title", widget: "string", i18n: true}
+              - {label: "Testo", name: "text", widget: "string", i18n: true}
+              - {label: "Email", name: "email", widget: "string", i18n: "duplicate", pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Scrivi un indirizzo email valido"]}
+          - label: "Riquadro reclami"
+            name: "complaints"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo", name: "title", widget: "string", i18n: true}
+              - {label: "Testo", name: "text", widget: "string", i18n: true}
+              - {label: "Email", name: "email", widget: "string", i18n: "duplicate", pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Scrivi un indirizzo email valido"]}
+          - label: "Riquadro collabora"
+            name: "collaborate"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo", name: "title", widget: "string", i18n: true}
+              - {label: "Testo", name: "text", widget: "text", i18n: true}
+              - {label: "Riga con gli indirizzi", name: "contact_line", widget: "string", i18n: true, hint: "Gli indirizzi email scritti qui diventano link da soli."}
+          - label: "Riquadro newsletter"
+            name: "newsletter"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo", name: "title", widget: "string", i18n: true}
+              - {label: "Testo", name: "text", widget: "text", i18n: true}
+          - label: "Riquadro sostienici"
+            name: "support"
+            widget: "object"
+            i18n: true
+            fields:
+              - {label: "Titolo", name: "title", widget: "string", i18n: true}
+              - {label: "Testo", name: "text", widget: "text", i18n: true}
+              - {label: "Testo del pulsante", name: "button_label", widget: "string", i18n: true}
+              - {label: "Link per le donazioni", name: "url", widget: "string", i18n: "duplicate"}
+      - label: "Comunicato"
+        name: "comunicato"
+        file: "src/data/pagine/comunicato.json"
+        fields:
+          - {label: "Titolo della scheda del browser", name: "seo_title", widget: "string"}
+          - {label: "Descrizione per Google", name: "seo_description", widget: "text"}
+          - {label: "Titolo", name: "title", widget: "string"}
+          - {label: "Immagine", name: "image", widget: "image", media_folder: "/public/img/comunicati", public_folder: "/img/comunicati"}
+          - {label: "Testo alternativo dell'immagine", name: "image_alt", widget: "string"}
+          - label: "Sezioni (una per lingua)"
+            name: "sections"
+            widget: "list"
+            summary: "{{lang_title}}"
+            fields:
+              - {label: "Titolo della sezione", name: "lang_title", widget: "string"}
+              - {label: "Da destra a sinistra (arabo)", name: "rtl", widget: "boolean", default: false}
+              - {label: "Titolo con immagine (facoltativo)", name: "heading", widget: "string", required: false, hint: "Se c'è, la sezione si apre con l'immagine e questo titolo."}
+              - {label: "Testo", name: "body", widget: "markdown"}
+              - {label: "PDF da scaricare (facoltativo)", name: "pdf", widget: "file", required: false, media_folder: "/public/pdf/comunicati", public_folder: "/pdf/comunicati"}
+              - {label: "Testo del pulsante di download", name: "pdf_label", widget: "string", required: false}
+
+  - name: "pagine"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/pagine"
+    public_folder: "/img/pagine"
+    label: "Pagine in più"
+    label_singular: "Pagina"
+    i18n: { initial_locales: "all" }
+    icon: "note_add"
+    description: "Pagine in più, fuori dal menu. Ogni pagina creata qui ha l’indirizzo /it/pagine/ (e /en/pagine/)nome-della-pagina; per farla trovare, collegala da Homepage → Riquadro attività → sezione «Altro». Italiano e inglese stanno nella stessa voce; date, immagini e file si inseriscono una volta sola. L’inglese è facoltativo: se una voce esiste solo in italiano, disattiva l’inglese dal menu della voce."
+    sortable_fields: { fields: ["title"], default: { field: "title", direction: "ascending" } }
+    folder: "src/pages/{{locale}}/pagine"
+    extension: "md"
+    format: "frontmatter"
+    create: true
+    fields:
+      - {label: "Layout", name: "layout", widget: "hidden", i18n: "duplicate", default: "../../../layouts/PageLayout.astro"}
+      - {label: "Titolo", name: "title", widget: "string", i18n: true}
+      - {label: "Descrizione", name: "description", widget: "text", i18n: true, required: false, hint: "Una o due frasi di riassunto per Google."}
+      - {label: "Copertina", name: "cover", widget: "image", i18n: "duplicate", required: false, media_folder: "/public/img/pagine", public_folder: "/img/pagine"}
+      - {label: "Nascondi copertina nella pagina", name: "hide_cover", widget: "boolean", i18n: "duplicate", required: false, default: false}
+      - {label: "Contenuto", name: "body", widget: "markdown", i18n: true}
+
+  - divider: true
+
+  # ---------------- Redazione ----------------
+  - name: "team"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/team"
+    public_folder: "/team"
+    label: "Team"
+    icon: "group"
+    description: "Le persone: nome, foto, biografia. Chi fa parte di quale comitato si decide in «Struttura redazione»."
+    files:
+      - label: "Membri del team"
+        name: "team"
+        file: "src/data/team.json"
+        fields:
+          - label: "Membri"
+            name: "members"
+            widget: "list"
+            summary: "{{name}} — {{role}} ({{affiliation}})"
+            fields:
+              - {label: "Nome", name: "name", widget: "string"}
+              - {label: "Indirizzo della pagina", name: "slug", widget: "string", pattern: ["^[a-z0-9]+(-[a-z0-9]+)*$", "Solo lettere minuscole, numeri e trattini (es. mario-rossi)"], hint: "Diventa l'indirizzo della pagina: deve essere unico (due persone con lo stesso indirizzo: sul sito compare solo la prima). Niente spazi, solo trattini. Non cambiarlo dopo la creazione: la persona sparirebbe dai comitati in «Struttura redazione» e il vecchio indirizzo smetterebbe di funzionare."}
+              - {label: "Ruolo principale / Titolo", name: "role", widget: "string", hint: "Ruolo identitario in Maydan (es. fondatore, direttore emerito). Per il ruolo operativo attuale o storico, vedi la sezione 'Struttura redazione'."}
+              - {label: "Ruolo (EN)", name: "role_en", widget: "string", required: false, hint: "Il ruolo sul profilo inglese, es. «Editor». Se vuoto: i ruoli già noti (Redazione, Direttore responsabile…) si traducono da soli, gli altri restano in italiano."}
+              - {label: "Affiliazione", name: "affiliation", widget: "string", required: false}
+              - {label: "Affiliazione (EN)", name: "affiliation_en", widget: "string", required: false}
+              - {label: "Bio (IT)", name: "bio", widget: "text", required: false}
+              - {label: "Bio (EN)", name: "bio_en", widget: "text", required: false}
+              - {label: "Foto", name: "image", widget: "image", required: false, media_folder: "/public/team", public_folder: "/team"}
+              - {label: "Link personale", name: "personalLink", widget: "string", required: false}
+              - {label: "Email", name: "email", widget: "string", required: false}
+
+  - name: "struttura"
+    label: "Struttura redazione"
+    icon: "account_tree"
+    description: "I comitati editoriali anno per anno: quello con l’anno più recente è il comitato in carica."
+    files:
+      - label: "Comitati della redazione"
+        name: "boards"
+        file: "src/data/structure.json"
+        fields:
+          - label: "Comitati"
+            name: "boards"
+            widget: "list"
+            summary: "Comitato {{year}}"
+            collapsed: true
+            hint: "Il comitato con l'anno più recente è quello corrente; gli altri finiscono in «Redazioni precedenti», ognuno con la sua pagina. Per un comitato nuovo: apri il menu ⋮ del comitato corrente, scegli «Duplica», poi nella copia cambia l'anno e i membri. Il vecchio diventa passato da solo."
+            fields:
+              - {label: "Anno", name: "year", widget: "string", pattern: ["^\\d{4}$", "Anno a 4 cifre (es. 2027)"], hint: "Ogni comitato deve avere un anno diverso."}
+              - label: "Gruppi"
+                name: "groups"
+                widget: "list"
+                summary: "{{title}}"
+                fields:
+                  - {label: "Titolo gruppo", name: "title", widget: "string"}
+                  - {label: "Titolo gruppo (EN)", name: "title_en", widget: "string", required: false, hint: "Il titolo sul sito inglese, es. «Editorial Board». Se vuoto resta quello italiano."}
+                  - label: "Membri"
+                    name: "members"
+                    widget: "list"
+                    summary: "{{slug}}"
+                    fields:
+                      - {label: "Membro", name: "slug", widget: "relation", collection: "team", file: "team", value_field: "{{members.*.slug}}", search_fields: ["{{members.*.name}}"], display_fields: ["{{members.*.name}}"], hint: "Scegli dalla lista del Team. Se la persona non c'è, aggiungila prima in Team."}
+
+  - name: "comitato-scientifico"
+    label: "Comitato scientifico"
+    icon: "school"
+    description: "L’elenco del comitato scientifico."
+    files:
+      - label: "Membri del comitato scientifico"
+        name: "comitato-scientifico"
+        file: "src/data/comitato-scientifico.json"
+        fields:
+          - label: "Membri"
+            name: "members"
+            widget: "list"
+            summary: "{{name}} — {{affiliation}}"
+            fields:
+              - {label: "Nome", name: "name", widget: "string"}
+              - {label: "Link alla pagina personale", name: "url", widget: "string", required: false}
+              - {label: "Affiliazione", name: "affiliation", widget: "string", required: false}
+              - {label: "Affiliazione (EN)", name: "affiliation_en", widget: "string", required: false}
+
+  - divider: true
+
+  # ---------------- Aspetto ----------------
+  - name: "logo"
+    label: "Logo"
+    icon: "palette"
+    description: "I colori del logo e dell’animazione."
+    files:
+      - label: "Colori del logo"
+        name: "logo"
+        file: "src/data/logo.json"
+        fields:
+          - label: "Colori fissi"
+            name: "rest"
+            widget: "object"
+            hint: "I colori del logo nell'intestazione del sito. Per il logo in bianco e nero metti lo stesso colore (#000000) ai tre gruppi di triangoli."
+            fields:
+              - {label: "Triangoli grandi (la forma principale)", name: "big", widget: "color", default: "#000000"}
+              - {label: "Triangolo solitario (a sinistra)", name: "lone", widget: "color", default: "#ff0000"}
+              - {label: "Triangoli piccoli (in basso)", name: "small", widget: "color", default: "#008000"}
+              - {label: "Scritta «Maydan»", name: "text", widget: "color", default: "#000000"}
+          - label: "Animazione"
+            name: "loading"
+            widget: "object"
+            hint: "Alla prima visita i triangoli si posano uno alla volta con questi colori; mentre si apre una pagina, i colori passano sui triangoli come un'onda."
+            fields:
+              - {label: "Colora il logo durante i caricamenti", name: "enabled", widget: "boolean", default: true}
+              - label: "Colori dell'animazione"
+                name: "palette"
+                widget: "list"
+                hint: "I triangoli li usano a turno. Ne bastano 2–6."
+                min: 1
+                max: 8
+                field: { label: "Colore", name: "color", widget: "color" }

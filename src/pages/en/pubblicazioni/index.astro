@@ -1,12 +1,15 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
+import { piuRecentePrima } from '../../../lib/volumi';
 
 // Fetch volumi markdown
-const volumes = await Astro.glob("./*.md");
+import { vuota } from "../../../lib/voci";
+// Le voci senza titolo non si elencano (src/lib/voci.ts)
+const volumes = (await Astro.glob("./*.md")).filter((v) => !vuota(v.file));
 
-// Sort by volume number desc (extracted from title "Maydan Issue X")
-const volNum = (v) => parseInt((v.frontmatter.title.match(/(\d+)/) || [])[1] || "0");
-volumes.sort((a, b) => volNum(b) - volNum(a));
+// Dal più recente: stessa regola della homepage e del feed (src/lib/volumi.ts)
+const voce = (v) => ({ fm: v.frontmatter, slug: v.file.split('/').pop().replace(/\.md$/, '') });
+volumes.sort((a, b) => piuRecentePrima(voce(a), voce(b)));
 ---
 
 <Layout

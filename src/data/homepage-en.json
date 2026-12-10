@@ -1,0 +1,59 @@
+{
+  "riquadri": [
+    {
+      "tipo": "volume",
+      "voce": ""
+    },
+    {
+      "tipo": "personalizzato",
+      "title": "Editorial Board Statement",
+      "image": "/img/melone_comunicato.jpg",
+      "image_alt": "Maydan Statement",
+      "description": "Statement on the decolonization of knowledge and colonial violence.",
+      "link": "/it/comunicato",
+      "link_label": "Read the statement"
+    }
+  ],
+  "activities_card": {
+    "title": "Activities",
+    "items": [
+      {
+        "label": "Questionnaire on Precarity Among PhD Candidates",
+        "link": "questionario-precariato-2025"
+      },
+      {
+        "label": "Maydan and SeSaMO Study Days",
+        "link": ""
+      },
+      {
+        "label": "Online Seminars and Training",
+        "link": ""
+      },
+      {
+        "label": "Annual Call for Papers",
+        "link": ""
+      }
+    ],
+    "main_link": "/en/attivita",
+    "main_link_label": "Discover all activities",
+    "altro_section": {
+      "title": "Other",
+      "items": []
+    }
+  },
+  "collaborations": {
+    "title": "Maydan collaborates with:",
+    "logos": [
+      {
+        "name": "Halqa",
+        "image": "/img/logo-halqa-transparent-4.png",
+        "url": "https://halqa.hypotheses.org/"
+      },
+      {
+        "name": "SeSaMO",
+        "image": "/img/logo-sesamo-societa1.png",
+        "url": "https://www.sesamoitalia.it/"
+      }
+    ]
+  }
+}

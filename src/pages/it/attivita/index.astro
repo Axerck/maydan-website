@@ -1,6 +1,8 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
-const posts = await Astro.glob("./*.md");
+import { vuota } from "../../../lib/voci";
+// Le voci senza titolo non si elencano (src/lib/voci.ts)
+const posts = (await Astro.glob("./*.md")).filter((p) => !vuota(p.file));
 
 // Sort posts by date descending
 posts.sort(
