@@ -78,6 +78,9 @@ i18n:
 collections:
   # ---------------- Contenuti ----------------
   - name: "volumi"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/volumi"
+    public_folder: "/img/volumi"
     label: "Volumi"
     label_singular: "Volume"
     i18n: { initial_locales: "all" }
@@ -174,6 +177,9 @@ collections:
           - {label: "PDF", name: "pdf", widget: "file", i18n: "duplicate", media_folder: "/public/pdf/volumi", public_folder: "/pdf/volumi"}
 
   - name: "attivita"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/attivita"
+    public_folder: "/img/attivita"
     label: "Attività"
     label_singular: "Attività"
     i18n: { initial_locales: "all" }
@@ -318,6 +324,9 @@ collections:
                   - {label: "URL", name: "url", widget: "string", i18n: "duplicate"}
 
   - name: "call-e-linee-guida"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/call"
+    public_folder: "/img/call"
     label: "Call e linee guida"
     i18n: true
     icon: "campaign"
@@ -465,6 +474,9 @@ collections:
               - {label: "Testo del pulsante di download", name: "pdf_label", widget: "string", required: false}
 
   - name: "pagine"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/img/pagine"
+    public_folder: "/img/pagine"
     label: "Pagine in più"
     label_singular: "Pagina"
     i18n: { initial_locales: "all" }
@@ -487,6 +499,9 @@ collections:
 
   # ---------------- Redazione ----------------
   - name: "team"
+    # Cartella delle immagini di questa sezione: così compare anche come cartella nell'archivio dei file del pannello.
+    media_folder: "/public/team"
+    public_folder: "/team"
     label: "Team"
     icon: "group"
     description: "Le persone: nome, foto, biografia. Chi fa parte di quale comitato si decide in «Struttura redazione»."
